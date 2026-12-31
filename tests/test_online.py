@@ -50,3 +50,24 @@ def test_second_worker_waits(monkeypatch):
     q("update worker set owner='', beat='epoch'"); assert w.claim() and w.claim(); mine = w.ME
     monkeypatch.setattr(w, "ME", "other"); assert not w.claim(); q("update worker set beat=now() - interval '61 seconds'"); assert w.claim()
     monkeypatch.setattr(w, "ME", mine); assert not w.claim(); q("update worker set owner='', beat='epoch'")
+
+def test_approvals_do_not_wait_for_a_long_run(monkeypatch):
+    import threading, time
+    from engine import __main__ as m, worker as w
+    from engine.common.db import q
+    from engine.graphs import outreach
+    seen, long_run_over = [], threading.Event(); q("update worker set owner='', beat='epoch'"); q("update runs set status='done' where status in ('requested','running')")
+    monkeypatch.setattr(m, "saver", lambda: None); monkeypatch.setattr(outreach, "build_release", lambda s: None); monkeypatch.setattr(outreach, "advance", lambda g: seen.append("approvals"))
+    def run(i):
+        k = q("update runs set status='running' where id=%s returning kind", i)[0]["kind"]
+        if k == "leads": long_run_over.wait(10)
+        q("update runs set status='done' where id=%s", i); seen.append(k)
+    monkeypatch.setattr(m, "run", run); q("insert into runs (kind) values ('leads')"); q("insert into runs (kind) values ('rescore')")
+    monkeypatch.setattr(w, "heartbeat", lambda: None); before = set(threading.enumerate()); threading.Thread(target=w.loop, args=(.1,), daemon=True).start()
+    end = time.time() + 8
+    while time.time() < end and "rescore" not in seen: time.sleep(.05)
+    assert "rescore" in seen and "leads" not in seen; long_run_over.set()
+    while time.time() < end and "leads" not in seen: time.sleep(.05)
+    def stop(*a): raise SystemExit
+    monkeypatch.setattr(w, "one", stop); [t.join(6) for t in set(threading.enumerate()) - before if t.daemon and t.name.endswith(("(loop)", "(quick)"))]
+    assert "leads" in seen and not [t for t in threading.enumerate() if t.name.endswith(("(loop)", "(quick)"))]; q("update worker set owner='', beat='epoch'")

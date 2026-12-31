@@ -63,7 +63,7 @@ class WebTools:
                 if rows := self._search_fn(query, kind, n):
                     self.empty_streak = 0; self._put("search", key, rows)
                     return {"status": "ok", "results": rows}
-            self.empty_streak += 1
+            self.empty_streak += kind == "text"           # news is thin for small towns: no news is normal, no web page at all is not
             if self.empty_streak >= 3:                    # refused, not "nothing found"
                 self.paused_until = time.time() + 900; self.empty_streak = 0
         return {"status": "empty", "results": []}

@@ -23,6 +23,15 @@ def share_config():
     a = cfg("angles"); choices = {"personas": {k: p["label"] for k, p in cfg("personas").items()}, "angles": [k for k in a if k not in ("reserve", "traps")], "formats": ["static", "carousel", "video", "postcard"]}
     for name, v in (("scoring", cfg("scoring")), ("choices", choices)): q("insert into settings (name, file_value) values (%s, %s) on conflict (name) do update set file_value=excluded.file_value", name, Jsonb(v))
 
+def quick(release, every=4):
+    """Approvals and rescoring take seconds, so they do not wait behind a long search."""
+    from .__main__ import run
+    from .graphs import outreach
+    def step():
+        if r := one("select id from runs where status='requested' and kind='rescore' order by id limit 1"): run(r["id"])
+        if outreach.advance(release): print("drafts moved on", flush=True)
+    while True: attempt(step); time.sleep(every)
+
 def loop(every=4):
     from .__main__ import run, saver
     from .graphs import outreach
@@ -32,10 +41,10 @@ def loop(every=4):
     threading.Thread(target=heartbeat, daemon=True).start(); share_config()
     release = outreach.build_release(saver()); print("worker ready", flush=True)
     q("update runs set status='failed', finished_at=now(), errors=errors || %s where status='running' and kind <> 'leads'", Jsonb([{"error": "The worker restarted during this run. Start it again."}]))
+    threading.Thread(target=quick, args=(release,), daemon=True).start()
     for r in q("select id from runs where status='running' and kind='leads'"): attempt(run, r["id"])      # interrupted by a restart
     while True:
-        if r := one("select id from runs where status='requested' order by id limit 1"): attempt(run, r["id"]); continue
-        if attempt(outreach.advance, release): print("drafts moved on", flush=True)
+        if r := one("select id from runs where status='requested' and kind <> 'rescore' order by id limit 1"): attempt(run, r["id"]); continue
         if q("select 1 from inbound where enriched_at is null and followup_status <> 'pending' limit 1") and not q("select 1 from runs where kind='inbound' and status='failed' and finished_at > now() - interval '10 minutes'"):
             q("insert into runs (kind) values ('inbound')"); continue
         time.sleep(every)

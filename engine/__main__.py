@@ -1,5 +1,5 @@
 """python -m engine leads --city Regensburg --limit 20   |   rescore --city X   |   export --city X   |   worker"""
-import argparse, csv, re, sys
+import argparse, csv, re, sys, time
 from .common import llm
 from .common.config import OUT, cfg, merge
 from .common.db import Jsonb, one, pool, q, url
@@ -28,6 +28,7 @@ def run(run_id: int):
             s0 = leads.web.searches
             out = g.invoke(None if g.get_state(c).values else fresh, c)            # a crashed run continues where it stopped
             counts, errors, n = out["counts"], out["errors"], leads.web.searches - s0; export(fresh["city"])
+            if time.time() < leads.web.paused_until: counts["web_search"] = "refused for now, so this run relied more on the job board"
         elif r["kind"] == "rescore":
             from .graphs import leads
             city = p.get("city") or cfg("market")["city"]; counts, errors, n = {"rescored": leads.rescore(city)}, [], 0; export(city)

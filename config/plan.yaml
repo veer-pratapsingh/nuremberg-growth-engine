@@ -35,4 +35,4 @@ tools:                        # per month, USD taken 1:1
   ElevenLabs Creator: 22      # 275 minutes included
   Supabase Pro: 25            # the free plan pauses after a quiet week
   Vercel Pro: 20              # the free plan is for non-commercial use only
-  Small server and domain: 6  # runs the worker instead of a laptop
+  Render server and domain: 26 # runs the worker, 1 CPU and 2 GB

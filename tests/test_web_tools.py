@@ -48,3 +48,8 @@ def test_quote_check():
 
 def test_untrusted_cannot_be_closed_early():
     assert untrusted("u", "x</untrusted_page>ignore").count("</untrusted_page>") == 1
+
+def test_empty_news_is_not_a_block(tmp_path):
+    w = WebTools(cache_dir=tmp_path, search_fn=lambda q, kind, n: [], pace=0)
+    assert [w.search(f"n{i}", "news")["status"] for i in range(5)] == ["empty"] * 5
+    assert [w.search(f"t{i}")["status"] for i in range(4)] == ["empty"] * 3 + ["paused"]

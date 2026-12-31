@@ -4,7 +4,7 @@ Four connected builds that find Nuremberg companies, write to them, make the ads
 
 Built for a job application. This is not an official Bella&Bona project, and Bella&Bona did not commission or approve the ads and texts in it.
 
-**Try it:** [lunch cost calculator](https://lunch-rechner-fallstudie.vercel.app/) (public, German) · [dashboard](https://lunch-rechner-fallstudie.vercel.app/ops) (login on request)
+**Try it:** [lunch cost calculator](https://lunch-rechner-fallstudie.vercel.app/) (public, German) · [dashboard](https://lunch-rechner-fallstudie.vercel.app/ops) (login on request). Nothing to install: the website runs on Vercel, the worker on Render.
 
 ## Status on 31 December 2026
 
@@ -17,7 +17,20 @@ Built for a job application. This is not an official Bella&Bona project, and Bel
 
 The company lists and letters name real people, so they are not in this public repository. Reviewers get them as separate files and in the dashboard.
 
-The dashboard's Start button and the release of approved drafts work while a worker runs (`python -m engine worker`). Tested live on 31 December: an approved letter became a PDF, an approved email was held for missing consent, and a new city was found, read and scored in 3.5 minutes.
+Tested live on 31 December with the reviewer login only: a changed weight gave a new ranking in 3 seconds, an approved letter was ready to download after 10 seconds, an approved email was held for missing consent, a new video ad took 39 seconds, a new city took 86 seconds for 4 companies and 92 seconds for 20.
+
+## Review it in the browser
+
+| Tab | Try |
+| --- | --- |
+| Leads | Open a company: points, signals, quotes with source links. Change the scoring and watch the ranking move. Download the table |
+| Approvals | Approve a letter and download it. Approve an email: it is held, because nobody has consented |
+| Runs | Find companies in another German city, or make one ad from your own hook |
+| Creatives | 30 ads that passed and 2 that were refused, with the reason. Ads made by hand come first |
+| Pipeline | Open a lead and start a simulated call in the browser. You play the prospect |
+| Calculator | Sign up with an invented company. The lead appears under Pipeline |
+
+The reviewer login can start 10 runs, 50 rescores and 5 calls a day, and cannot replace the 30 finished ads.
 
 Numbers, 30-day plan and legal limits are on one page: [numbers_and_30_day_plan.pdf](docs/numbers_and_30_day_plan.pdf).
 
@@ -37,6 +50,7 @@ job board, news, company websites
 - **The database is the only handover.** Each build is a LangGraph graph that reads and writes Postgres tables, so any one can stop, rerun or be replaced alone.
 - **Evidence or "unknown".** The model must quote its source word for word, and code checks that the quote is on the page. Otherwise the field stays "unknown".
 - **The lock is in the database.** A trigger refuses to release a draft without an approval, an email without a confirmed opt-in, and anything to a company that objected. Editing approved text sends it back to draft.
+- **One worker at a time.** A second one waits until the first has been silent for a minute, so a deploy or a laptop never runs a job twice.
 - **The engine has its own database login.** It reaches nine tables. It cannot approve a draft, record a consent or read user accounts.
 - **Writing steps cannot search.** The copywriter sees only `config/facts.yaml` and stored evidence.
 
@@ -61,7 +75,7 @@ python -m venv .venv
 .venv/Scripts/python -m pytest                     needs no keys
 ```
 
-Copy `.env.example` to `.env`. With `LOCAL_DB=1` set, only `LLM_MODEL` and its key are needed. For the full system fill in the rest, then run `scripts/migrate.py`, `scripts/engine_login.py`, `scripts/users.py`, `python -m engine.voice` and `scripts/deploy.py` once each.
+Copy `.env.example` to `.env`. With `LOCAL_DB=1` set, only `LLM_MODEL` and its key are needed. For the full system fill in the rest, then run `scripts/migrate.py`, `scripts/engine_login.py`, `scripts/users.py`, `python -m engine.voice`, `scripts/render.py` (worker) and `scripts/deploy.py` (website) once each.
 
 | Command (`python -m engine …`) | Does |
 | --- | --- |
@@ -71,13 +85,13 @@ Copy `.env.example` to `.env`. With `LOCAL_DB=1` set, only `LLM_MODEL` and its k
 | `creatives` | Makes the batch of 30. `--only ANGLE` makes one angle |
 | `creatives --persona hr --angle rut --hook "…" --format static` | One brief in, one creative out |
 | `creatives --learn` | Reads results, plans the next batch |
-| `worker` | Runs what the dashboard's Start button requests, releases approved drafts, enriches sign-ups |
+| `worker` | Runs what the dashboard requests, releases approved drafts, enriches sign-ups. Already running on Render |
 
-A weekly run is scheduled in the database for Mondays 06:00 UTC. It starts only while a worker is running. An interrupted run continues with `resume --run ID`.
+A weekly run is scheduled in the database for Mondays 06:00 UTC. An interrupted run continues with `resume --run ID`.
 
 ## Scoring
 
-Up to 60 points for fit and 40 for signals, all in [scoring.yaml](config/scoring.yaml). Each company in the dashboard shows its points line by line. A canteen costs 15 points, and an old signal counts half.
+Up to 60 points for fit and 40 for signals, standard values in [scoring.yaml](config/scoring.yaml). Weights saved in the dashboard win over that file. Each company in the dashboard shows its points line by line. A canteen costs 15 points, and an old signal counts half.
 
 ## How good is the data?
 
@@ -91,7 +105,7 @@ Up to 60 points for fit and 40 for signals, all in [scoring.yaml](config/scoring
 
 | Job | Used | Only proposed |
 | --- | --- | --- |
-| Orchestration | LangGraph, Python | Cloud server for the worker |
+| Orchestration | LangGraph, Python, Render | |
 | Reading, writing, checks | GPT-6 Luna for the last runs, all drafts and creatives. Claude Opus 5.6 read most of the Nuremberg websites. `LLM_MODEL` switches between them | |
 | Company data | Federal job board interface, company websites, ddgs search | Paid search service |
 | Database, login | Supabase | HubSpot or Pipedrive sync |
@@ -105,5 +119,6 @@ Up to 60 points for fit and 40 for signals, all in [scoring.yaml](config/scoring
 
 - edge-tts uses an unofficial Microsoft endpoint. Swap it before commercial use.
 - Vercel's free plan does not allow commercial use, and Supabase's free plan pauses after a quiet week.
-- Free search refuses after about 50 queries, so a run searches the job board first and spends web searches last.
+- The city, scoring and single ads can be changed in the browser. Personas, search phrases and facts are files in `config/` and need a deploy.
+- Free search refuses after about 50 queries, so a run searches the job board first and spends web searches last. When it refuses, the run says so and finds fewer companies.
 - The legal rules here are our reading of public guidance. A German lawyer must confirm them.
