@@ -49,8 +49,8 @@ def test_slots(db, pid):
     assert b(pid, "date_trunc('hour', now() + interval '2 days')") == "booked" and b(p2, "date_trunc('hour', now() + interval '2 days')") == "slot is taken" and b(pid, "now() - interval '1 day'") == "slot is in the past"
 
 def test_letter_code_links_the_sign_up(db):
-    code = one(db, "select code from companies where id=%s", db.co)[0]; db.c.execute("insert into pipeline(company_id,name,origin) values(%s,'A','outbound') on conflict (company_id) do nothing", (db.co,))
-    r = cap(db, code=code); assert one(db, "select company_id from inbound where id=%s", r["id"])[0] == db.co and one(db, "select status from pipeline where company_id=%s", db.co)[0] == "answered the letter"
+    code = one(db, "select code from companies where id=%s", db.co)[0]; db.c.execute("delete from pipeline where company_id=%s", (db.co,)); db.c.execute("insert into pipeline(company_id,name,origin) values(%s,'A','outbound')", (db.co,))
+    r = cap(db, code=code); assert one(db, "select company_id from inbound where id=%s", r["id"])[0] == db.co and one(db, "select inbound_id, status, (select count(*) from pipeline where inbound_id=%s) from pipeline where company_id=%s", r["id"], db.co) == (r["id"], "new lead", 1)
     db.approve(db.mail); db.fails("update sequences set status='outbox' where id=%s", db.mail, match="no confirmed consent")
     one(db, "select confirm_optin(%s)", r["token"]); db.c.execute("update sequences set status='outbox' where id=%s", (db.mail,))
     assert one(db, "select company_id from inbound where id=%s", cap(db, code="guessed")["id"])[0] is None
