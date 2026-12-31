@@ -1,0 +1,9 @@
+.git
+.env
+.venv
+.cache
+web
+outputs/creatives
+outputs/creatives_rejected
+docs
+tests
