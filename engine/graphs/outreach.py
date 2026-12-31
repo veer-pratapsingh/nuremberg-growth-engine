@@ -3,7 +3,7 @@
 draft graph (one per company):   load -> draft -> validate -> save
 release graph (one per draft):   approval (waits for a person) -> consent (waits for consent) -> outbox
 """
-import html, io, re, base64
+import html, io, json, re, base64
 from email.message import EmailMessage
 from typing import Literal, TypedDict
 from langgraph.graph import END, START, StateGraph
@@ -88,14 +88,14 @@ def validate(s):
         if "[" in full: bad.append("contains a placeholder in brackets")
         if not k.startswith("linkedin") and not t["subject"].strip(): bad.append("no subject")
         if bad: out[k] = bad
-    v = llm.ask(Verdict, "You check outreach drafts against a fact list. Report only factual claims that the list does not support. Opinions, questions, offers of a tasting and polite phrases are fine.", s["facts"] + "\n\nDRAFTS\n" + "\n\n".join(f"[{k}] {t['subject']}\n{t['body']}" for k, t in s["texts"].items()))
+    v = llm.ask(Verdict, "You check outreach drafts against a fact list. Report only factual claims that the list does not support. Opinions, questions, offers of a tasting and polite phrases are fine. So is addressing the reader as who they are and saying what matters in that job.", s["facts"] + f"\nREADER (chosen by us): {json.dumps(s['reader'], ensure_ascii=False)}" + "\n\nDRAFTS\n" + "\n\n".join(f"[{k}] {t['subject']}\n{t['body']}" for k, t in s["texts"].items()))
     for c in v.unsupported: out.setdefault(c.draft, []).append(f"not in the facts: {c.claim}")
     return {"issues": out}
 
 def tidy(body: str) -> str:
     """German starts lower case only right after the salutation's comma; every later paragraph starts with a capital."""
     p = [x.strip() for x in body.strip().split("\n\n") if x.strip()]
-    if len(p) > 1 and p[0].endswith(","): p[1] = re.sub(r"^(In|Im|Bei|Beim|Für|Die|Das|Der|Den|Auf|Wenn|Falls|Ich|Wir|Wie|Hier|Als|Mit|Mir|Gern|Darf|Zum|Zur|Ein|Eine)\b", lambda m: m.group().lower(), p[1])
+    if len(p) > 1 and p[0].endswith(","): p[1] = re.sub(r"^(In|Im|Bei|Beim|Für|Die|Das|Der|Den|Auf|Wenn|Falls|Ich|Wir|Wie|Hier|Als|Mit|Mir|Gern|Darf|Zum|Zur|Ein|Eine|Seit|Nach)\b", lambda m: m.group().lower(), p[1])
     return "\n\n".join(p[:2] + [x[0].upper() + x[1:] for x in p[2:]])
 
 def save(s):

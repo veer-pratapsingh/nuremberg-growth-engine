@@ -22,3 +22,5 @@ outputs/voice/*.mp3
 /Design Websites or Libraries.docx
 /images/
 /docs/demo_script.md
+/video/
+outputs/demo_video*
