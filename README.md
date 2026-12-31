@@ -10,7 +10,7 @@ Built for a job application. This is not an official Bella&Bona project, and Bel
 
 | Build | Runs today | Still missing |
 | --- | --- | --- |
-| 1 Lead engine | 55 Nuremberg companies, scored, with a source for each fact. Regensburg ran as a second city without code changes | |
+| 1 Lead engine | 51 Nuremberg companies, scored, with a source for each fact. Regensburg ran as a second city without code changes | |
 | 2 Outreach engine | Five steps for each of the top 10, approval and consent lock, release to file, voice agent with 10 passed text rehearsals | The recorded call |
 | 3 Creative engine | [30 creatives](outputs/creatives) in 4 formats and 12 angles, [manifest](outputs/creatives/manifest.csv), two trap briefs [refused](outputs/creatives_rejected), learning loop | Real ad results. The ones here are invented |
 | 4 Inbound asset | Live. Sign-up, email, double opt-in, sales task: 18 of 18 live checks pass | Mail reaches only our test inbox until a sending domain is verified |
@@ -96,11 +96,22 @@ Up to 60 points for fit and 40 for signals, standard values in [scoring.yaml](co
 
 ## How good is the data?
 
-- For the top 12 in Nuremberg, all of Regensburg and every office move we loaded each source again: **69 of 69 quotes were there**.
-- 21 of 55 companies have no headcount, because no local figure is published. Others are estimates from company-wide totals, and the reason is stored next to each.
-- 45 of 55 have a named contact. Several are recruiting contacts or group-level board members, so sales should confirm them before a letter goes out. A recruiter earns fewer points than a decision-maker.
-- 46 of 55 have a local address, 22 of them with a house number.
-- Company size and canteen are the weakest fields. A canteen is known for 9 of 55, and we never claim that a company has none. A person should check the list before anything is posted.
+A separate AI agent, which had not built the list, compared 25 companies with their own pages: the top 10 and 15 drawn at random. Each correction was then confirmed on the source page.
+
+| Checked on 31 December 2026 | Correct | What was wrong |
+| --- | --- | --- |
+| Named contact | 18 of 22 | One wrong person, three without a role |
+| Address | 16 of 19 | Three had a postcode from a job ad, not the office's |
+| First buying signal | 16 of 20 | "Without home office" was contradicted by some ads, so we no longer claim it |
+| Website | 18 of 25 | Four led to a group or subsidiary page, three could not be opened |
+| Belongs on the list | 19 of 25 | Four without an office nearby or listed twice, one owned by the state, one unclear |
+
+Every error found is corrected, four companies were removed, and [corrections.yaml](config/corrections.yaml) keeps a rerun from bringing them back. The other 30 companies have not been checked this way, so expect similar errors there.
+
+- 17 of 51 companies have no headcount, because no local figure is published. Others are estimates from company-wide totals, and the reason is stored next to each.
+- 42 of 51 have a named contact, but many are recruiters or group-level executives. Of the 22 checked, 6 plausibly decide for the Nuremberg site. A recruiter earns fewer points than a decision-maker.
+- 47 of 51 have a local address, 29 of them with a house number.
+- A canteen is known for 9 of 51, and we never claim that a company has none.
 
 ## Tools
 

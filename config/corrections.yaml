@@ -1,0 +1,8 @@
+# Found by checking 25 companies against their own pages on 31 Dec 2026. A rerun respects this file.
+own_site:                    # the search found a group, network or parked page; this is the company's own
+  sparda.de: sparda-n.de
+  erlanger.de: eth-gruppe.de
+  pkf.de: pkf-fasselt.de
+  nuernberger.digital: nuernberger.com
+not_in:                      # no office within the radius, or only a link page
+  Nürnberg: [remko.de, visionconsulting.de, mekra.de, mekratronics.de, metz.de]

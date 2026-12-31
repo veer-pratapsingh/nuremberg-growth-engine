@@ -4,7 +4,7 @@ import { sb, words, type Setting } from "@/lib/ops";
 
 type Tree = { [k: string]: number | Tree };
 const flat = (t: Tree, at: string[] = []): [string, number][] => Object.entries(t).flatMap(([k, v]) => (typeof v === "number" ? [[[...at, k].join("/"), v] as [string, number]] : flat(v, [...at, k])));
-const TITLE: Record<string, string> = { "fit/headcount": "People on site", "fit/canteen": "Canteen", "fit/industry": "Industry", "fit/onsite_share": "On-site work", "fit/decision_maker": "Named contact", "signals/hiring_volume": "Vacancies on site", signals: "Buying signals", "": "Rules" };
+const TITLE: Record<string, string> = { "fit/headcount": "People on site", "fit/canteen": "Canteen", "fit/industry": "Industry", "fit/onsite_share": "On-site work", "fit/decision_maker": "Named contact", "signals/hiring_volume": "Local vacancies", signals: "Buying signals", "": "Rules" };
 const NAME: Record<string, string> = { yes: "has a canteen", no: "no canteen", unknown_over_1000: "unknown, over 1000 people", stale_after_days: "days until a signal counts half", qualify_min_score: "score that means call first" };
 const BANDS = ["under_50", "50-99", "100-249", "250-1000", "over_1000", "unknown"];
 

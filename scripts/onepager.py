@@ -36,7 +36,7 @@ td.n,.r td:last-child,.r3 td:nth-child(n+2){{text-align:right;white-space:nowrap
 <p class=lead>That is <b>{near(m['cpl'])} per qualified lead</b>, or {near(m['cpl_time'])} with {c['sales_hours']} hours of sales time. Supply and the lead engine's cost are measured on our own run. Reply rates are assumptions, and week 2 exists to replace them.</p>
 <div class=two><div><h2>Funnel</h2><table class=f>
 {row(f"<b>{s['employers']:,}</b> employers found", "Measured: 4,280 live job ads within 25 km")}
-{row(f"<b>{m['contacted']}</b> contacted by letter", f"{s['after_exclusions']} left after exclusions, {pct(s['fit_rate'])} fit. We measured 36% on the first 150, which were the busiest employers")}
+{row(f"<b>{m['contacted']}</b> contacted by letter", f"{s['after_exclusions']} left after exclusions, {pct(s['fit_rate'])} fit. We measured 34% on the first 150, which were the busiest employers")}
 {row(f"<b>{r:.0f}</b> replied", f"{pct(b['letter_reply'])} of letters (the top of a vendor's 0.5–2% range), {pct(b['postcard_reply'])} of postcards, {pct(b['tasting_reply'])} of {b['tasting_offices']} offices given an unannounced lunch")}
 {row(f"<b>{q['post']:.1f}</b> qualified from post", f"{pct(b['reply_to_qualified'])}: a named decision-maker agrees to talk")}
 {row(f"<b>{q['intro']:.0f}</b> from introductions", f"{b['introductions']} asked of today's customers with a Nuremberg site, half agree")}

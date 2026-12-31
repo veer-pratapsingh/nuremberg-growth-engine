@@ -2,7 +2,7 @@
 supply:                       # measured on 31 Dec 2026, run 16
   employers: 1157             # from 4,280 live job ads within 25 km
   after_exclusions: 834       # minus staffing agencies, public bodies, clinics, retail
-  fit_rate: 0.30              # 54 of the first 150 read (36%) fit; cut because those were the busiest employers
+  fit_rate: 0.30              # 51 of the first 150 read (34%) fit after the accuracy check; cut because those were the busiest employers
 base:
   letter_reply: 0.02          # vendor range for cold B2B post 0.5-2%; top of it because every letter is specific to the company
   tasting_offices: 20

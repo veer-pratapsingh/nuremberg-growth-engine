@@ -125,10 +125,12 @@ def websites(s: LeadState):
 
 # ---------- 3 dedupe
 def dedupe(s: LeadState):
-    out = {}
+    out, fixed = {}, cfg("corrections")
     for c in s["candidates"]:
         if not c["website"]: continue
         d = ".".join(host(c["website"]).split(".")[-2:])
+        if d in fixed["not_in"].get(s["city"], []): continue
+        if own := fixed["own_site"].get(d): d = own; c = {**c, "website": f"https://www.{own}/"}
         if d in out: out[d]["jobs"] += c["jobs"]
         else: out[d] = {**c, "domain": d}
     rows = list(out.values())[:s["limit"]]; progress(s["run_id"], f"reading {len(rows)} company websites")
@@ -234,7 +236,7 @@ def site_address(web_adr: str | None, board: str | None, area: list[str]) -> str
 def job_signals(jobs: list[dict]) -> list[dict]:
     sig = [{"type": "hiring_office_hr", "detail": f"hiring: {j['title'][:90]}", "quote": j["title"], "url": j["url"], "seen_on": j["date"]} for j in jobs if j["signal"]][:1]
     if onsite := [j for j in jobs if not j["home"]]:
-        sig.append({"type": "hiring_volume", "n": len(onsite), "detail": f"{len(onsite)} local vacanc{'y' if len(onsite) == 1 else 'ies'} without home office", "quote": None, "url": onsite[0]["url"], "seen_on": max(j["date"] or "" for j in onsite) or None})
+        sig.append({"type": "hiring_volume", "n": len(onsite), "detail": f"at least {len(onsite)} local vacanc{'y' if len(onsite) == 1 else 'ies'}", "quote": None, "url": onsite[0]["url"], "seen_on": max(j["date"] or "" for j in onsite) or None})
     return sig
 
 def enrich(job: dict):                                      # one failed company never stops the run
@@ -316,6 +318,7 @@ def decision_maker(s: LeadState):
     return {"companies": out, "counts": {"agent_tried": len(todo), "agent_found": len(out)}, "errors": [{"company": d, "step": "decision_maker", "error": e} for d, _, e in rows if e]}
 
 # ---------- 7 score and save
+FRESH = ("local_jobs", "score", "breakdown", "why", "run_id")      # a rerun refreshes these also for a company that was checked
 def save(s: LeadState):
     good, names_seen = {}, set()
     for d, c in sorted(s["companies"].items(), key=lambda x: (-score(x[1], x[1]["signals"])[0], not x[1].get("address"))):       # one company with two domains counts once, the better record stays
@@ -325,11 +328,11 @@ def save(s: LeadState):
         cols = {k: c.get(k) for k in ("name", "website", "address", "industry", "industry_fit", "headcount_band", "headcount_note", "onsite_share", "canteen", "contact_name", "contact_role", "contact_source", "local_jobs")}
         cols |= {"domain": d, "city": s["city"], "evidence": Jsonb(c["evidence"]), "score": pts, "breakdown": Jsonb(parts), "why": why, "run_id": s["run_id"]}
         names = list(cols)
-        cid = one(f"insert into companies ({','.join(names)}) values ({','.join(['%s'] * len(names))}) on conflict (domain, city) do update set {','.join(f'{n}=excluded.{n}' for n in names if n not in ('domain', 'city'))} returning id", *cols.values())["id"]
+        cid = one(f"insert into companies ({','.join(names)}) values ({','.join(['%s'] * len(names))}) on conflict (domain, city) do update set {','.join(f'{n}=excluded.{n}' if n in FRESH else f'{n}=case when companies.checked_on is null then excluded.{n} else companies.{n} end' for n in names if n not in ('domain', 'city'))} returning id", *cols.values())["id"]
         q("delete from signals where company_id=%s", cid)
         for g in c["signals"]:
             q("insert into signals (company_id,type,detail,quote,url,seen_on) values (%s,%s,%s,%s,%s,%s) on conflict do nothing", cid, g["type"], g["detail"], g.get("quote"), g.get("url"), g.get("seen_on"))
-    rank(s["city"])
+    rescore(s["city"])                                      # facts that were checked stay, so the points must follow the stored row
     return {"counts": {"read": len(s["companies"]), "saved": len(good)}}
 
 def rank(city: str):
@@ -340,7 +343,7 @@ def rescore(city: str) -> int:
     rows = q("select * from companies where city=%s", city)
     for c in rows:
         sig = q("select * from signals where company_id=%s", c["id"])
-        for g in sig: g["n"] = int(re.match(r"\d+", g["detail"]).group()) if g["type"] == "hiring_volume" else None
+        for g in sig: g["n"] = int(re.search(r"\d+", g["detail"]).group()) if g["type"] == "hiring_volume" else None
         pts, parts, why = score(c, sig); q("update companies set score=%s, breakdown=%s, why=%s where id=%s", pts, Jsonb(parts), why, c["id"])
     rank(city); return len(rows)
 
