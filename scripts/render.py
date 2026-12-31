@@ -1,11 +1,12 @@
 """Run the worker on Render: creates the service once, syncs its settings from .env, deploys the pushed main branch and waits. Usage: python scripts/render.py"""
-import subprocess, sys, time
+import os, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1]))
 import httpx
 from engine.common.config import ROOT, env
-NAME, KEYS = "growth-engine-worker", ["LLM_MODEL", "OPENAI_API_KEY", "SUPABASE_URL", "SUPABASE_SECRET_KEY", "SUPABASE_DB_URL", "CALCULATOR_URL"]
-if env("LLM_MODEL").startswith("claude"): KEYS[1] = "ANTHROPIC_API_KEY"
+NAME, KEYS = "growth-engine-worker", ["LLM_MODEL", "SUPABASE_URL", "SUPABASE_SECRET_KEY", "SUPABASE_DB_URL", "CALCULATOR_URL"]
+KEYS += [k for k in ("LLM_WRITER", "CLAUDE_LIMIT_USD") if os.getenv(k)]; models = env("LLM_MODEL") + (os.getenv("LLM_WRITER") or "")
+KEYS += ["ANTHROPIC_API_KEY"] * ("claude" in models) + ["OPENAI_API_KEY"] * ("gpt" in models)
 api = httpx.Client(base_url="https://api.render.com/v1", headers={"Authorization": "Bearer " + env("RENDER_API_KEY").strip()}, timeout=60)
 def call(method, path, **k):
     r = api.request(method, path, **k)

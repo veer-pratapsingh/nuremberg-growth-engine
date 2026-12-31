@@ -75,7 +75,7 @@ Salutation: use the surname only with a title you can be sure of; otherwise "Gut
 
 def draft(s):
     p = s["reader"]; fix = "\n\nFIX THESE PROBLEMS IN YOUR LAST VERSION:\n" + "\n".join(f"{k}: {'; '.join(v)}" for k, v in s["issues"].items()) if s.get("issues") else ""
-    x = llm.ask(Sequence, SYS.replace("CITY", s["city"]), f"{s['facts']}\n\nREADER: {p['label']}; cares about {', '.join(p['cares'])}; tone: {p['tone']}; likely objection: {p['objection']}{fix}", effort="high")
+    x = llm.ask(Sequence, SYS.replace("CITY", s["city"]), f"{s['facts']}\n\nREADER: {p['label']}; cares about {', '.join(p['cares'])}; tone: {p['tone']}; likely objection: {p['objection']}{fix}", effort="high", write=True)
     return {"texts": {k: getattr(x, k).model_dump() for k in KEYS}, "tries": s["tries"] + 1, "issues": {}}
 
 LIMIT = {"letter": 175, "email_result": 115, "email_close": 90, "linkedin_question": 70}

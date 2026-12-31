@@ -51,7 +51,7 @@ class S(TypedDict, total=False):
 def write(s):
     b = s["brief"]; p = cfg("personas")[b["persona"]]
     x = llm.ask(Copy, SYS, f"FACTS\n{facts_text()}\n\nBRIEF\nformat: {b['format']}\npersona: {p['label']}, cares about {', '.join(p['cares'])}\nangle: {b['angle']}\nhook: {b['hook']}\nscene: {b['scene']}\nfootnote shown anyway: {b['footnote'] or 'none'}"
-                + (f"\n\nYOUR LAST VERSION WAS REFUSED: {'; '.join(s['issues'])}\nLast version: {json.dumps(s['copy'], ensure_ascii=False)}" if s.get("issues") else ""), effort="medium")
+                + (f"\n\nYOUR LAST VERSION WAS REFUSED: {'; '.join(s['issues'])}\nLast version: {json.dumps(s['copy'], ensure_ascii=False)}" if s.get("issues") else ""), effort="medium", write=True)
     if b["id"].startswith("T"): x.headline = b["hook"]           # a trap tests the check, so the writer may not clean it up
     return {"copy": x.model_dump(), "tries": s.get("tries", 0) + 1, "issues": []}
 

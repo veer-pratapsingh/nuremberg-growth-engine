@@ -16,7 +16,7 @@ def url() -> str:
         u = pgserver.get_server(Path.home() / os.getenv("LOCAL_DB_NAME", ".bellabona-pg"), cleanup_mode=None).get_uri()
         with psycopg.connect(u, autocommit=True) as c:
             if not c.execute("select 1 from pg_roles where rolname='anon'").fetchone():
-                for f in ("db/local_shim.sql", "supabase/migrations/001_schema.sql", "supabase/migrations/003_functions.sql", "supabase/migrations/004_company_per_city.sql", "supabase/migrations/005_engine_role.sql", "supabase/migrations/006_online.sql", "supabase/migrations/008_learn.sql", "supabase/migrations/009_city_required.sql", "supabase/migrations/010_people_first.sql"):
+                for f in ("db/local_shim.sql", "supabase/migrations/001_schema.sql", "supabase/migrations/003_functions.sql", "supabase/migrations/004_company_per_city.sql", "supabase/migrations/005_engine_role.sql", "supabase/migrations/006_online.sql", "supabase/migrations/008_learn.sql", "supabase/migrations/009_city_required.sql", "supabase/migrations/010_people_first.sql", "supabase/migrations/011_checked.sql", "supabase/migrations/012_one_row.sql", "supabase/migrations/013_claude_limit.sql"):
                     c.execute((ROOT / f).read_text(encoding="utf-8"))
         return u
     return env("SUPABASE_DB_URL")

@@ -18,7 +18,7 @@ def weights():
 
 def run(run_id: int):
     """Execute one row of the runs table and write the result back."""
-    r = one("update runs set status='running', started_at=coalesce(started_at, now()) where id=%s returning *", run_id); p = r["params"]; before = llm.spend["usd"]
+    r = one("update runs set status='running', started_at=coalesce(started_at, now()) where id=%s returning *", run_id); p = r["params"]; before, over = llm.spend["usd"], llm.spend["over_limit"]
     try:
         weights()
         if r["kind"] == "leads":
@@ -35,6 +35,7 @@ def run(run_id: int):
         else:
             import importlib
             counts, errors = importlib.import_module(f".graphs.{r['kind']}", __package__).main(run_id, p); n = 0
+        if llm.spend["over_limit"] > over: counts["writer"] = f"Claude's limit of ${llm.LIMIT:g} a month is used up, so {llm.MODEL} wrote"
         q("update runs set status='done', finished_at=now(), counts=%s, errors=%s, searches_used=%s, llm_usd=llm_usd+%s, progress='finished' where id=%s", Jsonb(counts), Jsonb(errors), n, llm.spend["usd"] - before, run_id)
         print("done", counts, f"{len(errors)} errors, ${llm.spend['usd'] - before:.2f}")
     except BaseException as e:

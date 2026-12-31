@@ -76,7 +76,7 @@ python -m venv .venv
 .venv/Scripts/python -m pytest                     needs no keys
 ```
 
-Copy `.env.example` to `.env`. With `LOCAL_DB=1` set, only `LLM_MODEL` and its key are needed. For the full system fill in the rest, then run `scripts/migrate.py`, `scripts/engine_login.py`, `scripts/users.py`, `python -m engine.voice`, `scripts/render.py` (worker) and `scripts/deploy.py` (website) once each.
+Copy `.env.example` to `.env`. With `LOCAL_DB=1` set, only `LLM_MODEL`, `LLM_WRITER` and their keys are needed. For the full system fill in the rest, then run `scripts/migrate.py`, `scripts/engine_login.py`, `scripts/users.py`, `python -m engine.voice`, `scripts/render.py` (worker) and `scripts/deploy.py` (website) once each.
 
 | Command (`python -m engine …`) | Does |
 | --- | --- |
@@ -118,7 +118,7 @@ Every error found is corrected, four companies were removed, and [corrections.ya
 | Job | Used | Only proposed |
 | --- | --- | --- |
 | Orchestration | LangGraph, Python, Render | |
-| Reading, writing, checks | GPT-6 Luna for the last runs, all drafts and creatives. Claude Opus 5.6 read most of the Nuremberg websites. `LLM_MODEL` switches between them | |
+| Reading, writing, checks | Claude Opus 5.6 writes letters and ads, up to $10 a month. GPT-6 Luna reads websites and checks every text, and also writes once the limit is reached. The 30 ads shown are from before this change and by GPT-6 Luna; most Nuremberg websites were read by Claude. Set with `LLM_WRITER`, `CLAUDE_LIMIT_USD` and `LLM_MODEL` | |
 | Company data | Federal job board interface, company websites, ddgs search | Paid search service |
 | Database, login | Supabase | HubSpot or Pipedrive sync |
 | Website, dashboard | Next.js on Vercel | |

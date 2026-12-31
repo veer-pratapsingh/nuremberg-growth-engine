@@ -47,7 +47,7 @@ td.n,.r td:last-child,.r3 td:nth-child(n+2){{text-align:right;white-space:nowrap
 {row("LinkedIn document ads", eur(sp['linkedin']))}{row("Meta angle test", eur(sp['meta']))}{row(f"{m['contacted']} letters at €{c['letter']:.2f}", eur(sp['letters']))}{row(f"{m['contacted']} postcards at €{c['postcard']:.2f}", eur(sp['postcards']))}
 {row(f"{b['tasting_offices'] + c['tastings_on_request']} office tastings at {eur(c['tasting'])}", eur(sp['tastings']))}{row(f"{c['van_tours']} van tours from Munich", eur(sp['vans']))}{row("Tools", eur(sp['tools']))}
 <tr class=sum><td>Total</td><td>{eur(m['total'])}</td></tr></table>
-<h2>Running cost of the four builds, per month</h2><p>{near(sp['tools'])}: {", ".join(f"{k} {eur(v)}" for k, v in p['tools'].items())}. The model cost is measured. Claude Opus 5.6 instead of GPT-6 Luna would cost about €55 for the lead engine alone.</p></div></div>
+<h2>Running cost of the four builds, per month</h2><p>{near(sp['tools'])}: {", ".join(f"{k} {eur(v)}" for k, v in p['tools'].items())}. Claude writes letters and ads and stops at its limit. Reading every company with Claude too would cost about €55.</p></div></div>
 <div class=two><div><h2>How wrong could this be?</h2><table class=r3>{row("", "Leads", "Per lead")}{"".join(row(k, f"{v['leads']:.0f}", near(v['cpl'])) for k, v in sc.items())}</table>
 <p style="margin-top:1mm">Low halves the letter and postcard replies, brings two introductions and makes ads 40% dearer.</p></div>
 <div><h2>Cost of one more qualified lead</h2><table class=r>{"".join(row(k, near(v)) for k, v in sorted(m['extra'].items(), key=lambda x: x[1]))}</table>
@@ -67,7 +67,7 @@ td.n,.r td:last-child,.r3 td:nth-child(n+2){{text-align:right;white-space:nowrap
 {row("<b>Email, LinkedIn</b>", "UWG §7 requires prior consent, also between businesses. The database refuses to release an email or LinkedIn message without a confirmed opt-in. A connection note without an offer needs only a person's approval.")}
 {row("<b>Phone, AI voice</b>", "No cold calls. The AI agent calls only people who ticked the call box, says it is an AI, and records only after a yes (StGB §201).")}
 {row("<b>Post</b>", "Allowed until someone objects, so it is our cold channel. Objections go on a block list that every draft and release checks.")}
-{row("<b>GDPR</b>", "We store name, role and public source under legitimate interest. First contact carries the notice and the right to object. Our database is in the EU with access by role. OpenAI, ElevenLabs and Resend also process data in the US and need contracts first. A lawyer signs off before launch.")}</table>
+{row("<b>GDPR</b>", "We store name, role and public source under legitimate interest. First contact carries the notice and the right to object. Our database is in the EU with access by role. OpenAI, Anthropic, ElevenLabs and Resend also process data in the US and need contracts first. A lawyer signs off before launch.")}</table>
 <p class=src>Sources: own run of 31 Dec 2026. LinkedIn document ads $142 and Facebook $166 per lead: Metadata B2B benchmarks 2026, US dollars taken 1:1; German estimates range from €40 to about €200. Cold letter replies 0.5–2%: Best ADRESS, a vendor. Postage €1.15 from 1 Jan 2027: Deutsche Post. No source exists for tastings, postcards or introductions. Tool prices: vendor pages, Dec 2026. Recalculate with <i>python scripts/onepager.py</i>.</p>"""
 
 if __name__ == "__main__":

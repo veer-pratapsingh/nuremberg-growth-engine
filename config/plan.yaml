@@ -38,6 +38,7 @@ customer:                     # one office, same example as in the calculator
   margin: 0.15                # assumption: what is left after food, kitchen and delivery; ask Bella&Bona
 tools:                        # per month, USD taken 1:1
   GPT-6 Luna: 5               # measured 0.0015 per company read, 0.008 per sequence, 0.03 per 30 creatives; rounded up for reruns. Claude Opus 5.6 measured 0.066 per company, about 55 a month
+  Claude Opus 5.6: 10         # writes letters and ads; hard monthly limit (CLAUDE_LIMIT_USD). Measured with checks: 0.12 per sequence, 0.97 per 30 creatives
   ElevenLabs Creator: 22      # 275 minutes included
   Supabase Pro: 25            # the free plan pauses after a quiet week
   Vercel Pro: 20              # the free plan is for non-commercial use only
