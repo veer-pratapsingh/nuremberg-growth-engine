@@ -14,9 +14,9 @@ export function Approvals({ canDecide, at, ...where }: City & { canDecide: boole
   return (<>
     <div className="mb-5 flex flex-wrap items-end justify-between gap-4"><Intro title={open ? `${plural(open, "draft")} for ${where.city} ${canDecide ? open === 1 ? "needs a decision" : "need a decision" : "waiting"}` : "Approvals"}>{canDecide ? "Approving a letter makes a PDF to download." : "This login can read the drafts, not decide on them."} Emails and LinkedIn messages stay on hold until the person agrees to be contacted; letters and connection notes need only your approval. Nothing is sent from here.</Intro><CityPick {...where} /></div>
     <State rows={all} error={error} empty="No drafts yet." />{rows && !rows.length && where.city && <NoOutreach key={where.city} city={where.city} canDecide={canDecide} />}
-    {firm && <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+    {firm && <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
       <nav aria-label="Companies" className="flex gap-1 overflow-x-auto lg:flex-col">{firms.map((f) => <button key={f.id} aria-current={f.id === id} onClick={() => setPick(f.id)} className="cursor-pointer whitespace-nowrap rounded-lg px-3 py-2 text-left aria-[current=true]:bg-brand aria-[current=true]:text-cream">{f.name}<span className="ml-2 text-sm opacity-75">{rows!.filter((d) => d.companies.id === f.id && d.status === "draft").length || ""}</span></button>)}</nav>
-      <div><h2 className="text-xl font-bold wrap-anywhere">{firm.name}</h2><p className="mb-4 text-muted">{firm.contact_name ?? "No named contact"}{firm.contact_role && `, ${firm.contact_role}`}</p><ol className="grid gap-4">{mine.map((d) => <Item key={d.id} d={d} canDecide={canDecide} reload={reload} />)}</ol></div>
+      <div><h2 className="text-xl font-semibold wrap-anywhere">{firm.name}</h2><p className="mb-4 text-muted">{firm.contact_name ?? "No named contact"}{firm.contact_role && `, ${firm.contact_role}`}</p><ol className="grid grid-cols-[minmax(0,1fr)] gap-4">{mine.map((d) => <Item key={d.id} d={d} canDecide={canDecide} reload={reload} />)}</ol></div>
     </div>}
   </>);
 }

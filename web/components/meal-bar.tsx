@@ -18,7 +18,7 @@ export function MealBar({ price, subsidy, onChange }: { price: number; subsidy: 
           {tax > 0 && <span aria-hidden className="absolute inset-y-0 bg-[repeating-linear-gradient(135deg,var(--color-brand)_0_2px,transparent_2px_9px)]" style={{ left: pc(free), right: pc(price - subsidy) }} />}
           <span aria-hidden className="absolute inset-y-0 w-0.5 bg-brand" style={{ left: pc(free) }} />
         </S.Track>
-        <S.Thumb aria-label="Zuschuss pro Essen, Regler" aria-valuetext={`${eur(subsidy)}, davon ${eur(tax)} zu versteuern`} className="flex h-24 w-7 cursor-grab items-center justify-center rounded-xl bg-brand transition-transform duration-150 ease-out active:scale-105 active:cursor-grabbing"><span className="h-8 w-0.5 rounded bg-lime" /></S.Thumb>
+        <S.Thumb aria-label="Zuschuss pro Essen, Regler" aria-valuetext={`${eur(subsidy)}, davon ${eur(tax)} zu versteuern`} className="flex h-24 w-7 cursor-grab items-center justify-center rounded-xl bg-brand transition-transform duration-150 ease-out active:scale-105 active:cursor-grabbing"><span className="hint h-8 w-0.5 rounded bg-lime" /></S.Thumb>
       </S.Root>
       <p className="relative mt-3 h-6 text-sm"><span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `clamp(5.5rem, ${pc(free)}, calc(100% - 5.5rem))` }}>bis <b className="tabular-nums">{eur(free)}</b> ohne Lohnsteuer</span></p>
     </div>

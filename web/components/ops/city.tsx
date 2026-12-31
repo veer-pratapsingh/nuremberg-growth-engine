@@ -15,7 +15,7 @@ export function NoOutreach({ city, canDecide }: { city: string; canDecide: boole
   const last = rows?.find((r) => (r.params.city ?? "Nürnberg") === city), live = last?.status === "requested" || last?.status === "running";
   if (city === "inbound") return <p className="rounded-xl bg-white p-6 text-muted">People who used the calculator came to us, so no cold outreach is written for them. Choose a city, or see them under Calculator.</p>;
   async function start() { setBusy(true); const { error } = await sb().from("runs").insert({ kind: "outreach", params: { city, limit: 10 } }); setMsg(error ? `Not started: ${error.message}` : ""); await reload(); setBusy(false); }
-  return <div className="rounded-xl bg-white p-6"><h2 className="text-xl font-bold">{live ? `Writing outreach for ${city}` : `No outreach for ${city} yet`}</h2>
+  return <div className="rounded-xl bg-white p-6"><h2 className="text-xl font-semibold">{live ? `Writing outreach for ${city}` : `No outreach for ${city} yet`}</h2>
     {live ? <p role="status" className="mt-2 text-muted">{last?.progress ?? "Waiting for its turn."} The drafts appear here on their own, usually within 2 minutes.</p>
       : <><p className="mt-2 max-w-2xl text-muted">The companies are found and ranked. The next step writes a letter, emails and LinkedIn messages for the best ten. They wait here for your decision.</p>{last?.status === "failed" && <p className="mt-2 text-bad">The last attempt failed: {last.errors.at(-1)?.error.slice(0, 200)}</p>}
         {canDecide && <button className="btn mt-4" disabled={busy} onClick={start}>Write outreach for {city}</button>}</>}

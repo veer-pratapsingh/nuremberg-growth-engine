@@ -26,8 +26,8 @@ export function Leads({ canDecide, city, names, pick }: City & { canDecide: bool
     <State rows={rows} error={error} empty="No companies here yet. Start “Find companies” on the Runs tab." />
     {!!areas.length && <div className="mb-5 flex flex-wrap items-center gap-2"><span className="mr-1 text-muted">Close enough for one delivery tour:</span>{areas.map(([z, n]) => <button key={z} className="btn btn-small btn-quiet aria-pressed:bg-brand aria-pressed:text-cream" aria-pressed={area === z} onClick={() => setZone(area === z ? "" : z)}>{z}, {n} companies</button>)}</div>}
     {!!rows?.length && !show.length && <p className="rounded-xl bg-white p-6 text-muted">Nothing matches “{find}”.</p>}
-    {!!show.length && <div className="overflow-hidden rounded-xl bg-white"><table className="w-full text-left tabular-nums">
-      <thead className="text-sm text-muted"><tr>{COLS.map(([h, c]) => <th key={h} scope="col" className={`${cell} font-medium ${c}`}>{h}</th>)}</tr></thead>
+    {!!show.length && <div className="overflow-clip rounded-xl bg-white"><table className="w-full text-left tabular-nums">
+      <thead className="sticky top-[4.25rem] z-10 bg-white text-sm text-muted shadow-[0_1px_0_var(--color-line)]"><tr>{COLS.map(([h, c]) => <th key={h} scope="col" className={`${cell} font-medium ${c}`}>{h}</th>)}</tr></thead>
       <tbody>{show.map((c) => <Fragment key={c.id}>
         <tr className="border-t border-line align-top">
           <td className={cell}>{c.rank}</td>
@@ -38,10 +38,10 @@ export function Leads({ canDecide, city, names, pick }: City & { canDecide: bool
           <td className={`${cell} text-right`}><b className="block text-lg">{Number(c.score)}</b>{first(c) && <Tag label="call first">approved</Tag>}</td>
         </tr>
         {open === c.id && <tr><td colSpan={7} className="bg-cream px-4 py-5"><div className="grid gap-8 lg:grid-cols-3">
-          <section><h2 className="mb-2 font-bold">Why {Number(c.score)} points</h2><table className="w-full"><tbody>{Object.entries(c.breakdown).sort((a, b) => b[1] - a[1]).map(([k, v]) => <tr key={k} className="align-top"><td className="py-1 pr-4">{words(k)}<span className="block text-sm text-muted">{reason(c, k)}</span></td><td className="py-1 text-right font-semibold">{v > 0 ? "+" : ""}{v}</td></tr>)}</tbody></table></section>
-          <section><h2 className="mb-2 font-bold">Buying signals</h2>{c.signals.length ? c.signals.map((x) => <p key={x.type + x.detail} className="mb-3">{x.detail}{x.seen_on && <span className="text-muted"> ({x.seen_on})</span>} <Source url={x.url} /></p>) : <p className="text-muted">None found.</p>}
-            <h2 className="mb-2 mt-6 font-bold">Contact</h2><p>{c.contact_name ?? "No named contact found"}{c.contact_role && `, ${c.contact_role}`} <Source url={c.contact_source} /></p></section>
-          <section className="min-w-0 wrap-anywhere"><h2 className="mb-2 font-bold">Evidence</h2><p className="mb-3"><Source url={c.website}>{c.website}</Source><br />{c.address ?? "address unknown"}</p>{Object.entries(c.evidence).map(([k, e]) => e?.quote && <p key={k} className="mb-3"><b>{words(k)}</b>: “{e.quote.slice(0, 220)}” <Source url={e.url} /></p>)}<p className="text-muted">{c.headcount_note}</p>{c.checked_on && <p className="mt-3 font-medium">Facts compared with the sources on {c.checked_on}</p>}</section>
+          <section><h2 className="mb-2 font-semibold">Why {Number(c.score)} points</h2><table className="w-full"><tbody>{Object.entries(c.breakdown).sort((a, b) => b[1] - a[1]).map(([k, v]) => <tr key={k} className="align-top"><td className="py-1 pr-4">{words(k)}<span className="block text-sm text-muted">{reason(c, k)}</span></td><td className="py-1 text-right font-semibold">{v > 0 ? "+" : ""}{v}</td></tr>)}</tbody></table></section>
+          <section><h2 className="mb-2 font-semibold">Buying signals</h2>{c.signals.length ? c.signals.map((x) => <p key={x.type + x.detail} className="mb-3">{x.detail}{x.seen_on && <span className="text-muted"> ({x.seen_on})</span>} <Source url={x.url} /></p>) : <p className="text-muted">None found.</p>}
+            <h2 className="mb-2 mt-6 font-semibold">Contact</h2><p>{c.contact_name ?? "No named contact found"}{c.contact_role && `, ${c.contact_role}`} <Source url={c.contact_source} /></p></section>
+          <section className="min-w-0 wrap-anywhere"><h2 className="mb-2 font-semibold">Evidence</h2><p className="mb-3"><Source url={c.website}>{c.website}</Source><br />{c.address ?? "address unknown"}</p>{Object.entries(c.evidence).map(([k, e]) => e?.quote && <p key={k} className="mb-3"><b>{words(k)}</b>: “{e.quote.slice(0, 220)}” <Source url={e.url} /></p>)}<p className="text-muted">{c.headcount_note}</p>{c.checked_on && <p className="mt-3 font-medium">Facts compared with the sources on {c.checked_on}</p>}</section>
         </div></td></tr>}
       </Fragment>)}</tbody></table></div>}
   </>);
