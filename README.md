@@ -17,7 +17,7 @@ Built for a job application. This is not an official Bella&Bona project, and Bel
 
 The company lists and letters name real people, so they are not in this public repository. Reviewers get them as separate files and in the dashboard.
 
-Tested live on 31 December with the reviewer login only: a changed weight gave a new ranking in 3 seconds, an approved letter was ready to download after 10 seconds, an approved email was held for missing consent, a new video ad took 39 seconds, a new city took 86 seconds for 4 companies and 92 seconds for 20.
+Tested live on 31 December with the reviewer login only: a changed weight gave a new ranking in 3 seconds, an approved letter was ready to download after 10 seconds, an approved email was held for missing consent, a new video ad took 39 seconds, and a new city took 1.5 minutes for 4 companies and 5.5 minutes for 20.
 
 ## Review it in the browser
 

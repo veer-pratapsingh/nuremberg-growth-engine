@@ -15,7 +15,7 @@ export function Runs({ role }: { role: Role | null }) {
     e.preventDefault(); const f = new FormData(e.currentTarget), p: Record<string, unknown> = {}, text = (k: string) => String(f.get(k) ?? "").trim();
     if (kind === "creative") p.brief = { persona: text("persona"), angle: text("angle"), hook: text("hook"), format: text("format") };
     else for (const k of ["city", "radius_km", "limit"]) if (text(k)) p[k] = k === "city" ? text(k) : Number(text(k));
-    const { error } = await sb().from("runs").insert({ kind: kind === "creative" ? "creatives" : kind, params: p }); setMsg(error?.message ?? "Requested. The worker picks it up within seconds."); reload();
+    const { error } = await sb().from("runs").insert({ kind: kind === "creative" ? "creatives" : kind, params: p }); setMsg(error?.message ?? kind === "leads" ? "Requested. This takes about 2 minutes for 4 companies and 6 for 20. The city then appears under Leads." : "Requested. The worker picks it up within seconds."); reload();
   }
   return (<>
     <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3"><h1 className="text-2xl font-bold">Runs</h1>{worker && <p className={worker.awake ? "text-muted" : "text-bad"}>{worker.awake ? `Worker is running on ${worker.place}` : "Worker is not running. Requests wait until it is back."}</p>}</div>
