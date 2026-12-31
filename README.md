@@ -11,7 +11,7 @@ Built for a job application. This is not an official Bella&Bona project, and Bel
 | Build | Runs today | Still missing |
 | --- | --- | --- |
 | 1 Lead engine | 51 Nuremberg companies, scored, with a source for each fact. Regensburg ran as a second city without code changes | |
-| 2 Outreach engine | Five steps for each of the top 10, approval and consent lock, release to file, voice agent with 10 passed text rehearsals | The recorded call |
+| 2 Outreach engine | Five steps for each of the top 10, approval and consent lock, release to file, voice agent with 10 passed text rehearsals and one [recorded call](outputs/voice/demo_call_transcript.md) that books a tasting | A call with a human voice. In ours, the prospect is a second computer voice |
 | 3 Creative engine | [30 creatives](outputs/creatives) in 4 formats and 12 angles, [manifest](outputs/creatives/manifest.csv), two trap briefs [refused](outputs/creatives_rejected), learning loop | Real ad results. The ones here are invented |
 | 4 Inbound asset | Live. Sign-up, email, double opt-in, sales task: 18 of 18 live checks pass | Mail reaches only our test inbox until a sending domain is verified |
 
