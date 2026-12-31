@@ -18,6 +18,7 @@ export function Approvals({ canDecide }: { canDecide: boolean }) {
 function Item({ d, canDecide, reload }: { d: Draft; canDecide: boolean; reload: () => void }) {
   const [edit, setEdit] = useState<{ subject: string; body: string } | null>(null), [en, setEn] = useState(false), [msg, setMsg] = useState("");
   const save = async (v: object) => { const { error, count } = await sb().from("sequences").update(v, { count: "exact" }).eq("id", d.id); setMsg(error?.message ?? (count ? "" : "Not saved: your role cannot change drafts.")); if (!error) setEdit(null); reload(); };
+  const download = async () => { const { data, error } = await sb().storage.from("files").createSignedUrl(d.file!, 60, { download: true }); if (error) setMsg("The file is not in the online storage."); else location.href = data.signedUrl; };
   return (
     <li className="rounded-xl bg-white p-5">
       <div className="flex flex-wrap items-center gap-3"><b>Day {d.day}: {words(d.channel)}</b><Tag>{d.status}</Tag><span className="text-sm text-muted">written for {words(d.persona)}</span></div>
@@ -29,6 +30,7 @@ function Item({ d, canDecide, reload }: { d: Draft; canDecide: boolean; reload: 
         {edit ? <><button className="btn btn-small" onClick={() => save(edit)}>Save text</button><button className="btn btn-small btn-quiet" onClick={() => setEdit(null)}>Cancel</button></> : <>
           {canDecide && d.status === "draft" && <><button className="btn btn-small" onClick={() => save({ status: "approved" })}>Approve</button><button className="btn btn-small btn-quiet" onClick={() => save({ status: "rejected" })}>Reject</button></>}
           {canDecide && d.status !== "outbox" && d.status !== "rejected" && <button className="btn btn-small btn-quiet" onClick={() => setEdit({ subject: d.subject, body: d.body })}>{d.status === "approved" ? "Edit (needs approval again)" : "Edit"}</button>}
+          {d.file && <button className="btn btn-small" onClick={download}>Download file</button>}
           {d.body_en && <button className="btn btn-small btn-quiet" onClick={() => setEn(!en)}>{en ? "Show German" : "Show English"}</button>}</>}
       </div>{msg && <p role="alert" className="mt-3 text-bad">{msg}</p>}
     </li>);

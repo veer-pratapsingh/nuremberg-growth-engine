@@ -13,6 +13,7 @@ from ..common import llm
 from ..common.claims import problems
 from ..common.config import OUT, cfg, facts_text, persona_for
 from ..common.db import Jsonb, one, q
+from ..common.files import upload
 from ..common.subsidy import monthly
 import os, psycopg
 
@@ -123,19 +124,22 @@ def consent(s):
     return {}
 
 def outbox(s):
-    r = one("select s.*, c.name, c.address, c.contact_name, c.contact_source from sequences s join companies c on c.id=s.company_id where s.id=%s", s["sequence_id"])
+    r = one("select id from sequences where id=%s", s["sequence_id"])
     try: q("update sequences set status='outbox', note=null where id=%s", r["id"])          # the database refuses here if anything is missing
     except psycopg.errors.RaiseException as e:
         q("update sequences set status='rejected', note=%s where id=%s", f"closed: {e.diag.message_primary}", r["id"]); return {"result": "refused"}
+    make_file(r["id"]); return {"result": "outbox"}
+
+def make_file(i: int):
+    r = one("select s.*, c.name, c.address, c.contact_name, c.contact_source from sequences s join companies c on c.id=s.company_id where s.id=%s", i)
     d = OUT / "outbox"; d.mkdir(parents=True, exist_ok=True); f = d / f"{re.sub(r'[^A-Za-z0-9]+', '-', r['name'])}_{r['step']}_{r['channel']}"
     if r["channel"] == "letter": f = f.with_name(f.name + ".pdf"); letter_pdf(r, f)
     elif r["channel"] == "email":
         m = EmailMessage(); m["Subject"] = r["subject"]; m["From"] = "Bella&Bona Entwurf <entwurf@example.invalid>"; m["To"] = "empfaenger@example.invalid"; m["X-Unsent"] = "1"
         m.set_content(r["body"] + "\n\nMit freundlichen Grüßen\n[Name], Bella&Bona"); f = f.with_name(f.name + ".eml"); f.write_bytes(bytes(m))
     else: f = f.with_name(f.name + ".txt"); f.write_text(r["body"], encoding="utf-8")
-    q("update sequences set file=%s where id=%s", f.relative_to(OUT).as_posix(), r["id"])
+    name = f"outbox/{i}_{f.name}"; upload(f, "files", name); q("update sequences set file=%s where id=%s", name, i)
     q("update pipeline set status='in sequence', next_step=%s where company_id=%s and status in ('drafts ready','in sequence')", f"Step {r['step']} ({r['channel'].replace('_', ' ')}) ready to go out by hand", r["company_id"])
-    return {"result": "outbox"}
 
 def letter_pdf(r, path):
     import qrcode
@@ -173,6 +177,7 @@ def advance(graph) -> int:
         elif wait == ["consent"]:
             if r["status"] != "approved": graph.update_state(thread(r["id"]), {"result": "edited"}, as_node="outbox")   # text changed: approve again
             elif allowed(r["id"]): graph.invoke(Command(resume="consent"), thread(r["id"])); n += 1
+    for r in q("select id from sequences where status='outbox' and file is null"): make_file(r["id"]); n += 1          # stopped between the release and the file
     return n
 
 def write_out(ids: list[int]):

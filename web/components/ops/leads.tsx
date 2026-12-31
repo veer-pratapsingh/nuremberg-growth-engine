@@ -1,14 +1,18 @@
 "use client";
 import { Fragment, useState } from "react";
-import { sb, useRows, words, type Company } from "@/lib/ops"; import { Source, State } from "./ui";
+import { saveCsv, sb, useRows, words, type Company } from "@/lib/ops"; import { Source, State } from "./ui"; import { Weights } from "./weights";
 
-export function Leads() {
+const table = (rows: Company[]) => rows.map((c) => ({ rank: c.rank, company: c.name, score: Number(c.score), why: Object.entries(c.breakdown).map(([k, v]) => `${words(k)} ${v}`).join(", "), website: c.website, address: c.address, industry: c.industry, on_site: c.headcount_band, on_site_note: c.headcount_note, canteen: c.canteen, contact: c.contact_name, contact_role: c.contact_role, contact_source: c.contact_source, signals: c.signals.map((s) => `${s.detail}${s.seen_on ? ` (${s.seen_on})` : ""}`).join(" | "), signal_sources: c.signals.map((s) => s.url).filter(Boolean).join(" | "), evidence: Object.entries(c.evidence).filter(([, e]) => e?.quote).map(([k, e]) => `${words(k)}: ${e.quote} [${e.url}]`).join(" | ") }));
+
+export function Leads({ canDecide }: { canDecide: boolean }) {
   const cities = useRows<{ city: string }>("cities", () => sb().from("companies").select("city")), [pick, setPick] = useState(""), [open, setOpen] = useState<number | null>(null);
   const count = (cities.rows ?? []).reduce<Record<string, number>>((a, r) => ({ ...a, [r.city]: (a[r.city] ?? 0) + 1 }), {}), names = Object.keys(count).sort((a, b) => count[b] - count[a]), city = pick || names[0] || "";
   const { rows, error } = useRows<Company>(`leads-${city}`, () => sb().from("companies").select("*,signals(type,detail,quote,url,seen_on)").eq("city", city).order("rank"));
   return (<>
     <div className="mb-5 flex flex-wrap items-end justify-between gap-4"><h1 className="text-2xl font-bold">{rows?.length ? `${rows.length} companies in ${city}` : "Companies"}</h1>
-      {names.length > 1 && <label className="flex items-center gap-2">City<select className="field w-auto" value={city} onChange={(e) => setPick(e.target.value)}>{names.map((n) => <option key={n}>{n}</option>)}</select></label>}</div>
+      <div className="flex flex-wrap items-center gap-4">{!!rows?.length && <button className="btn btn-small btn-quiet" onClick={() => saveCsv(`companies_${city}.csv`, table(rows))}>Download as table</button>}
+      {names.length > 1 && <label className="flex items-center gap-2">City<select className="field w-auto" value={city} onChange={(e) => setPick(e.target.value)}>{names.map((n) => <option key={n}>{n}</option>)}</select></label>}</div></div>
+    {canDecide && !!rows?.length && <Weights key={city} city={city} />}
     <State rows={rows} error={error || cities.error} empty="No companies yet. Start a lead run on the Runs tab." />
     {!!rows?.length && <div className="overflow-x-auto rounded-xl bg-white"><table className="w-full min-w-[56rem] text-left tabular-nums">
       <thead className="text-sm text-muted"><tr>{["Rank", "Company", "On site", "Canteen", "Contact", "Signals", "Score"].map((h) => <th key={h} scope="col" className="px-4 py-3 font-medium">{h}</th>)}</tr></thead>

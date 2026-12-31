@@ -1,7 +1,7 @@
 """python -m engine leads --city Regensburg --limit 20   |   rescore --city X   |   export --city X   |   worker"""
-import argparse, csv, sys
+import argparse, csv, re, sys
 from .common import llm
-from .common.config import OUT, cfg
+from .common.config import OUT, cfg, merge
 from .common.db import Jsonb, one, pool, q, url
 
 def saver():
@@ -12,10 +12,15 @@ def saver():
     p = ConnectionPool(url(), min_size=1, max_size=4, open=True, configure=conf, kwargs={"autocommit": True, "prepare_threshold": None, "row_factory": dict_row})
     s = PostgresSaver(p); s.setup(); return s
 
+def weights():
+    """Weights changed in the dashboard win over config/scoring.yaml."""
+    cfg.cache_clear(); s = cfg("scoring"); s.update(merge(s, (one("select value from settings where name='scoring'") or {}).get("value")))
+
 def run(run_id: int):
     """Execute one row of the runs table and write the result back."""
     r = one("update runs set status='running', started_at=coalesce(started_at, now()) where id=%s returning *", run_id); p = r["params"]; before = llm.spend["usd"]
     try:
+        weights()
         if r["kind"] == "leads":
             from .graphs import leads
             m = cfg("market"); g = leads.build(saver()); c = {"configurable": {"thread_id": f"run-{run_id}"}, "max_concurrency": 8}
@@ -41,7 +46,7 @@ def export(city: str):
         c.evidence->'headcount'->>'quote' headcount_evidence, c.evidence->'canteen'->>'quote' canteen_evidence, c.breakdown::text score_breakdown
         from companies c where city=%s order by rank""", city)
     if not rows: return
-    OUT.mkdir(exist_ok=True); f = OUT / f"companies_{city}.csv"
+    OUT.mkdir(exist_ok=True); f = OUT / f"companies_{re.sub(r"[^\w .()-]", "", city)}.csv"
     with f.open("w", newline="", encoding="utf-8-sig") as h:
         w = csv.DictWriter(h, rows[0].keys()); w.writeheader(); w.writerows(rows)
     print(f"{len(rows)} rows -> {f}")

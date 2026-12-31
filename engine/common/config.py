@@ -11,6 +11,11 @@ load_dotenv(ROOT / ".env")
 def cfg(name: str) -> dict:
     return yaml.safe_load((ROOT / "config" / f"{name}.yaml").read_text(encoding="utf-8"))
 
+def merge(base, new):
+    """The shape and keys of `base`, with every sensible number from `new`. Anything else in `new` is ignored."""
+    if isinstance(base, dict): return {k: merge(v, new.get(str(k)) if isinstance(new, dict) else None) for k, v in base.items()}
+    return new if isinstance(new, (int, float)) and not isinstance(new, bool) and abs(new) <= 1000 else base
+
 def facts_text(lang="de") -> str:
     f = cfg("facts")
     return "\n".join(f"- [{c['id']}] {c[lang]}" for c in f["company"]) + f"\n- [tax] {f['tax_2027'][f'statement_{lang}']}"

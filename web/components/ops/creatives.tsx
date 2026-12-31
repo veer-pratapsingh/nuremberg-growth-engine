@@ -3,7 +3,7 @@ import { useState } from "react";
 import { sb, useRows, words, type Creative } from "@/lib/ops"; import { State, Tag } from "./ui";
 
 export function Creatives() {
-  const { rows, error } = useRows<Creative>("creatives", () => sb().from("creatives").select("*").order("id")), [format, setFormat] = useState("all"), formats = ["all", ...new Set((rows ?? []).map((r) => r.format))], show = rows?.filter((r) => format === "all" || r.format === format);
+  const { rows, error } = useRows<Creative>("creatives", () => sb().from("creatives").select("*").order("id")), live = (c: Creative) => Number(c.id.startsWith("live_")), [format, setFormat] = useState("all"), formats = ["all", ...new Set((rows ?? []).map((r) => r.format))], show = rows?.filter((r) => format === "all" || r.format === format).sort((a, b) => live(b) - live(a));     // made by hand comes first
   return (<>
     <div className="mb-5 flex flex-wrap items-end justify-between gap-4"><h1 className="text-2xl font-bold">{rows?.length ? `${rows.filter((r) => r.status === "passed").length} creatives passed the check` : "Creatives"}</h1>
       <label className="flex items-center gap-2">Format<select className="field w-auto" value={format} onChange={(e) => setFormat(e.target.value)}>{formats.map((f) => <option key={f}>{f}</option>)}</select></label></div>

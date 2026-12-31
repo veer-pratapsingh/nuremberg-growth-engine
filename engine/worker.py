@@ -1,12 +1,37 @@
-"""Runs on the laptop: picks up requested runs, continues approved drafts, enriches new sign-ups."""
-import time, traceback
-from .common.db import one, q
+"""Picks up requested runs, continues approved drafts, enriches new sign-ups. Runs on Render, or on a laptop."""
+import os, threading, time, traceback, uuid
+from .common.config import cfg
+from .common.db import Jsonb, one, q
 from .common.llm import AccountStop
+
+ME, PLACE = uuid.uuid4().hex, "Render" if os.getenv("RENDER") else "a laptop"
+
+def claim() -> bool:
+    """One worker at a time: a second one waits until the first has been silent for a minute."""
+    return bool(one("update worker set owner=%s, place=%s, beat=now() where owner=%s or beat < now() - interval '60 seconds' returning id", ME, PLACE, ME))
+
+def heartbeat():
+    last = time.monotonic()
+    while True:
+        time.sleep(15)
+        try: mine = claim(); last = time.monotonic()
+        except Exception: mine = time.monotonic() - last < 45        # a short network gap is fine; after a minute another worker may take over
+        if not mine: print("another worker took over, stopping", flush=True); os._exit(1)
+
+def share_config():
+    """What the dashboard's forms offer."""
+    a = cfg("angles"); choices = {"personas": {k: p["label"] for k, p in cfg("personas").items()}, "angles": [k for k in a if k not in ("reserve", "traps")], "formats": ["static", "carousel", "video", "postcard"]}
+    for name, v in (("scoring", cfg("scoring")), ("choices", choices)): q("insert into settings (name, file_value) values (%s, %s) on conflict (name) do update set file_value=excluded.file_value", name, Jsonb(v))
 
 def loop(every=4):
     from .__main__ import run, saver
     from .graphs import outreach
+    if not claim():
+        print("another worker is active, waiting for it to stop", flush=True)
+        while not claim(): time.sleep(5)
+    threading.Thread(target=heartbeat, daemon=True).start(); share_config()
     release = outreach.build_release(saver()); print("worker ready", flush=True)
+    q("update runs set status='failed', finished_at=now(), errors=errors || %s where status='running' and kind <> 'leads'", Jsonb([{"error": "The worker restarted during this run. Start it again."}]))
     for r in q("select id from runs where status='running' and kind='leads'"): attempt(run, r["id"])      # interrupted by a restart
     while True:
         if r := one("select id from runs where status='requested' order by id limit 1"): attempt(run, r["id"]); continue

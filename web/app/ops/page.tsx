@@ -15,12 +15,12 @@ export default function Page() {
   }, []);
   if (who === undefined) return <main className="wrap py-10" aria-busy="true">Loading</main>;
   if (!who) return <SignIn />;
-  const canDecide = who.role === "admin" || who.role === "approver";
+  const canDecide = !!who.role && who.role !== "viewer";
   return (<div lang="en">
     <header className="on-dark bg-brand text-cream"><div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3"><b>Growth engine</b>
       <nav aria-label="Sections" className="flex gap-1 overflow-x-auto">{TABS.map((t) => <a key={t} href={`#${t}`} aria-current={t === tab ? "page" : undefined} className="rounded-lg px-3 py-2 capitalize aria-[current=page]:bg-lime aria-[current=page]:text-brand">{t}</a>)}</nav>
       <button className="btn btn-small btn-quiet" onClick={() => sb().auth.signOut()}>Sign out{who.role && ` (${who.role})`}</button></div></header>
-    <main className="wrap py-8">{!who.role ? <p>This account has no role yet. An admin has to add it.</p> : tab === "leads" ? <Leads /> : tab === "approvals" ? <Approvals canDecide={canDecide} /> : tab === "pipeline" ? <Pipeline canDecide={canDecide} /> : tab === "creatives" ? <Creatives /> : <Runs canDecide={canDecide} />}</main></div>);
+    <main className="wrap py-8">{!who.role ? <p>This account has no role yet. An admin has to add it.</p> : tab === "leads" ? <Leads canDecide={canDecide} /> : tab === "approvals" ? <Approvals canDecide={canDecide} /> : tab === "pipeline" ? <Pipeline canDecide={canDecide} /> : tab === "creatives" ? <Creatives /> : <Runs role={who.role} />}</main></div>);
 }
 function SignIn() {
   const [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);

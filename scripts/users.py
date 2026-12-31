@@ -7,7 +7,7 @@ from engine.common.config import ROOT, env
 from migrate import ref
 base, key = env("SUPABASE_URL"), env("SUPABASE_SECRET_KEY"); h = {"apikey": key, "Authorization": f"Bearer {key}"}
 envf = ROOT / ".env"; text = envf.read_text(encoding="utf-8")
-for role in ("admin", "approver", "viewer"):
+for role in ("admin", "approver", "reviewer", "viewer"):
     if re.search(rf"^{role.upper()}_LOGIN=\S", text, re.M): print(role, "exists"); continue
     mail, pw = f"{role}@growth-engine.example", secrets.token_urlsafe(14)
     r = httpx.post(f"{base}/auth/v1/admin/users", headers=h, json={"email": mail, "password": pw, "email_confirm": True}); r.raise_for_status()

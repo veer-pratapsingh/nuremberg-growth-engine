@@ -6,7 +6,7 @@ from engine.common.config import ROOT
 def uri(tmp_path_factory):
     s = pgserver.get_server(tmp_path_factory.mktemp("pg"), cleanup_mode="delete")
     with psycopg.connect(s.get_uri(), autocommit=True) as c:
-        for f in ("db/local_shim.sql", "supabase/migrations/001_schema.sql", "supabase/migrations/003_functions.sql", "supabase/migrations/005_engine_role.sql"): c.execute((ROOT / f).read_text(encoding="utf-8"))
+        for f in ("db/local_shim.sql", "supabase/migrations/001_schema.sql", "supabase/migrations/003_functions.sql", "supabase/migrations/005_engine_role.sql", "supabase/migrations/006_online.sql"): c.execute((ROOT / f).read_text(encoding="utf-8"))
     yield s.get_uri()
     s.cleanup()
 

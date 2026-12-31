@@ -9,6 +9,7 @@ from .. import creative_html as H
 from ..common import llm
 from ..common.claims import problems
 from ..common.config import OUT, cfg, facts_text
+from ..common.files import upload
 from ..common.db import Jsonb, q
 
 FORMATS = ("static", "carousel", "video", "postcard"); VOICE = "de-DE-SeraphinaMultilingualNeural"; FPS = 25
@@ -154,14 +155,6 @@ def save(s):
          on conflict (id) do update set batch=excluded.batch, hook=excluded.hook, copy=excluded.copy, status=excluded.status, reason=excluded.reason, file=excluded.file, url=excluded.url""",
       b["id"], s["batch"], b["angle"], b["persona"], s["copy"]["headline"], b["format"], Jsonb(s["copy"]), "passed" if ok else "rejected", None if ok else "; ".join(s["issues"])[:500], Path(files[0]).name if ok else None, url)
     return {}
-
-def upload(f: Path) -> str | None:
-    import os, httpx
-    base, key = os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_SECRET_KEY")
-    if os.getenv("LOCAL_DB") == "1" or not (base and key): return None
-    h = {"apikey": key, "Authorization": f"Bearer {key}"}; httpx.post(f"{base}/storage/v1/bucket", headers=h, json={"id": "creatives", "name": "creatives", "public": True})     # exists after the first run
-    r = httpx.post(f"{base}/storage/v1/object/creatives/{f.name}", headers=h | {"x-upsert": "true", "content-type": "video/mp4" if f.suffix == ".mp4" else "image/png"}, content=f.read_bytes(), timeout=120); r.raise_for_status()
-    return f"{base}/storage/v1/object/public/creatives/{f.name}"
 
 def build():
     g = StateGraph(S); again = lambda ok: lambda s: ok if not s["issues"] else "write" if s["tries"] < 2 else "save"
