@@ -1,0 +1,31 @@
+# The ONLY claims any generator or the voice agent may make about Bella&Bona.
+# source: brief = CASE_STUDY.md; site = bellabona.com, read 2026-12-31.
+company:
+  - {id: what, de: "Bella&Bona liefert Mittagessen und Firmencatering ins Büro.", en: "Bella&Bona delivers office lunch and corporate catering.", source: brief}
+  - {id: customers, de: "Mehr als 300 Unternehmen in München, Berlin und NRW bestellen bei Bella&Bona.", en: "More than 300 companies in Munich, Berlin and NRW order from Bella&Bona.", source: brief}
+  - {id: nuremberg, de: "Bella&Bona startet demnächst in Nürnberg.", en: "Bella&Bona is about to open in Nuremberg.", source: brief}
+  - {id: menu, de: "Rund 25 Gerichte pro Woche, wechselnder Speiseplan.", en: "About 25 dishes a week on a rotating menu.", source: brief}
+  - {id: individual, de: "Jede und jeder bestellt einzeln über die Plattform.", en: "Employees order individually on the platform.", source: brief}
+  - {id: price, de: "Gerichte kosten 7,90 € bis 10,40 €.", en: "Meals cost €7.90 to €10.40.", source: brief}
+  - {id: subsidy, de: "Unternehmen können das Mittagessen bezuschussen und legen die Höhe selbst fest.", en: "Companies can subsidise meals and set the amount themselves.", source: brief}
+  - {id: packaging, de: "Geliefert wird in Mehrwegverpackung.", en: "Meals arrive in reusable packaging.", source: brief}
+  - {id: invoice, de: "Eine monatliche Rechnung über alle genutzten Services.", en: "One monthly invoice for all services used.", source: site}
+  - {id: labels, de: "Allergene sind klar gekennzeichnet; es gibt vegane und vegetarische Gerichte.", en: "Allergens are clearly labelled; there are vegan and vegetarian dishes.", source: site}
+  - {id: tasting, de: "Ein kostenloses Probeessen ist möglich.", en: "A free tasting is available.", source: site}
+  - {id: minimum, de: "Office Lunch passt für Teams ab 30 Personen.", en: "Office lunch suits teams of 30 or more.", source: site}
+  - {id: no_kitchen, de: "Im Büro ist keine eigene Küche nötig.", en: "No kitchen is needed in the office.", source: site}
+tax_2027:
+  lunch_value: 4.70          # amtlicher Sachbezugswert Mittagessen
+  max_topup: 3.10            # R 8.1 Abs. 7 Nr. 4 LStR
+  max_subsidy: 7.80
+  flat_tax: 0.25             # § 40 Abs. 2 Satz 1 Nr. 1 EStG
+  max_days: 15               # ohne Einzelnachweis bei Auswärtstätigkeit
+  source: "BMF-Schreiben vom 11.12.2026; R 8.1 Abs. 7 Nr. 4 LStR; H 8.1 (7) LStH"
+  statement_de: "2027 sind bis zu 3,10 € Zuschuss pro Mahlzeit lohnsteuerfrei möglich, wenn Mitarbeitende mindestens 4,70 € selbst zahlen."
+  statement_en: "In 2027 a subsidy of up to €3.10 per meal can be free of wage tax if employees pay at least €4.70 themselves."
+# Every number a generated text may contain, beyond numbers taken from the company's own evidence.
+allowed_numbers: ["300", "25", "7,90", "10,40", "7.90", "10.40", "3,10", "3.10", "4,70", "4.70", "7,80", "7.80", "2027", "15", "30", "0"]
+forbidden_patterns:          # reviews, stars, invented proof
+  - "★|⭐|\\bsterne?\\b|\\d[.,]\\d\\s*/\\s*5"
+  - "garantier|testsieger|nr\\.? ?1\\b|marktführer|günstigste|beste[rsn]? (essen|caterer|anbieter)"
+  - "unser kunde|kundenstimme|sagt .{2,40}(gmbh|ag|se)\\b|laut .{2,40}(gmbh|ag|se)\\b|zufriedenheit|bewertung"

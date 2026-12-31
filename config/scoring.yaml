@@ -1,0 +1,14 @@
+# 60 points for fit, 40 for signals. Change a weight, run `python -m engine rescore`: no web calls.
+fit:
+  headcount: {"50-99": 8, "100-249": 14, "250-1000": 20, "over_1000": 16, "under_50": 0, unknown: 6}
+  canteen: {"no": 15, unknown: 8, unknown_over_1000: 0, "yes": -15}   # a working canteen is a reason not to call; quotes needed: bare yes and no are booleans in YAML
+  industry: {target: 10, adjacent: 5, other: 0}
+  onsite_share: {office: 10, mixed: 5, unknown: 3, remote: 0}
+  decision_maker: {people_or_office: 5, managing_director: 3, unknown: 0}
+signals:
+  hiring_office_hr: 15       # live ad for an office, HR, workplace or reception role
+  hiring_volume: {1: 2, 3: 4, 6: 7, 10: 10}   # local vacancies not marked home office: at least N -> points
+  office_move: 10
+  benefits_or_rto: 5
+stale_after_days: 90         # older signals count half
+qualify_min_score: 45

@@ -1,0 +1,31 @@
+﻿id,angle,persona,hook,format,file
+01_rut_ceo_static,rut,ceo,Drei im Weggla: immer. Jeden Tag: eher nicht.,static,01_rut_ceo_static.png
+02_rut_ceo_video,rut,ceo,Drei im Weggla: immer. Jeden Tag: eher nicht.,video,02_rut_ceo_video.mp4
+03_invite_office_manager_static,invite,office_manager,47 Nachrichten. 0 Mittagessen.,static,03_invite_office_manager_static.png
+04_invite_office_manager_carousel,invite,office_manager,47 Nachrichten. 0 Mittagessen.,carousel,04_invite_office_manager_carousel.png
+05_invite_office_manager_video,invite,office_manager,47 Nachrichten. 0 Mittagessen.,video,05_invite_office_manager_video.mp4
+06_inbox_office_manager_static,inbox,office_manager,Weniger Sammelbestellung. Mehr Mittagspause.,static,06_inbox_office_manager_static.png
+07_inbox_office_manager_carousel,inbox,office_manager,Weniger Sammelbestellung. Mehr Mittagspause.,carousel,07_inbox_office_manager_carousel.png
+08_expense_cfo_static,expense,cfo,Mittagessen mit Obergrenze. Die setzt ihr.,static,08_expense_cfo_static.png
+09_expense_cfo_carousel,expense,cfo,Mittagessen mit Obergrenze. Die setzt ihr.,carousel,09_expense_cfo_carousel.png
+10_expense_cfo_postcard,expense,cfo,Mittagessen mit Obergrenze. Die setzt ihr.,postcard,10_expense_cfo_postcard.png
+11_subsidy_hr_static,subsidy,hr,"3,10 € mehr Mittag. 0 € Lohnsteuer.",static,11_subsidy_hr_static.png
+12_subsidy_hr_carousel,subsidy,hr,"3,10 € mehr Mittag. 0 € Lohnsteuer.",carousel,12_subsidy_hr_carousel.png
+13_subsidy_hr_postcard,subsidy,hr,"3,10 € mehr Mittag. 0 € Lohnsteuer.",postcard,13_subsidy_hr_postcard.png
+14_magnet_ceo_static,magnet,ceo,Niemand kommt wegen des Druckers zurück.,static,14_magnet_ceo_static.png
+15_magnet_ceo_video,magnet,ceo,Niemand kommt wegen des Druckers zurück.,video,15_magnet_ceo_video.mp4
+16_magnet_ceo_postcard,magnet,ceo,Niemand kommt wegen des Druckers zurück.,postcard,16_magnet_ceo_postcard.png
+17_notice_hr_static,notice,hr,Und was gibt’s bei euch mittags?,static,17_notice_hr_static.png
+18_notice_hr_video,notice,hr,Und was gibt’s bei euch mittags?,video,18_notice_hr_video.mp4
+19_canteen_facility_manager_static,canteen,facility_manager,Eure neue Kantine: 0 m².,static,19_canteen_facility_manager_static.png
+20_canteen_facility_manager_carousel,canteen,facility_manager,Eure neue Kantine: 0 m².,carousel,20_canteen_facility_manager_carousel.png
+21_canteen_facility_manager_video,canteen,facility_manager,Eure neue Kantine: 0 m².,video,21_canteen_facility_manager_video.mp4
+22_bowl_facility_manager_static,bowl,facility_manager,Tag 1. Wieder Curry. Ich liebe meinen Job.,static,22_bowl_facility_manager_static.png
+23_bowl_facility_manager_carousel,bowl,facility_manager,Tag 1. Wieder Curry. Ich liebe meinen Job.,carousel,23_bowl_facility_manager_carousel.png
+24_variety_office_manager_static,variety,office_manager,Rund 25 Gerichte. Jede Woche neu gemischt.,static,24_variety_office_manager_static.png
+25_variety_office_manager_carousel,variety,office_manager,Rund 25 Gerichte. Jede Woche neu gemischt.,carousel,25_variety_office_manager_carousel.png
+26_variety_office_manager_video,variety,office_manager,Rund 25 Gerichte. Jede Woche neu gemischt.,video,26_variety_office_manager_video.mp4
+27_migration_office_manager_carousel,migration,office_manager,12:07 Uhr. Das Büro zieht nach Süden.,carousel,27_migration_office_manager_carousel.png
+28_migration_office_manager_video,migration,office_manager,12:07 Uhr. Das Büro zieht nach Süden.,video,28_migration_office_manager_video.mp4
+29_tender_procurement_static,tender,procurement,Bald in Nürnberg. Position 1: Es muss schmecken.,static,29_tender_procurement_static.png
+30_tender_procurement_postcard,tender,procurement,Bald in Nürnberg. Position 1: Es muss schmecken.,postcard,30_tender_procurement_postcard.png

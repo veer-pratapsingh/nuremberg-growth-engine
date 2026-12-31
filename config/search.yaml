@@ -1,0 +1,28 @@
+job_board:
+  pages: 40                  # general pages of 100 ads
+  signal_queries:            # a hit in the job TITLE is the hiring signal
+    - Office Manager
+    - Personalreferent
+    - HR Manager
+    - People Culture
+    - Empfang
+    - Workplace Manager
+    - Teamassistenz
+    - Assistenz Geschäftsführung
+    - Office Assistant
+    - Leiter Personal
+  signal_title_pattern: "office.?manag|personalreferent|personalleit|leit\\w* personal|\\bhr\\b|human resources|people|recruit|talent acq|empfang|reception|rezeption|workplace|teamassist|team assist|assisten\\w* (der|des )?(gesch|vorstand|management)|office assist|facility manager|feelgood"
+  signal_title_exclude: "\\bit\\b|\\bdig\\.|digital|solution|lager|hostel|consult|berat|software|entwickl|develop|system|sap\\b|engineer|vertrieb|sales|account|callcenter|call center|medizin|zahn|patient|hotel|minijob"
+news:                        # {city} is filled in; no quotes, the news index is small
+  - '{city} neuer Firmensitz'
+  - '{city} Unternehmen neuer Standort'
+  - '{city} Firmenzentrale Neubau'
+  - '{city} Unternehmen Umzug Büro'
+  - '{city} neues Bürogebäude bezieht'
+  - '{city} Startup Finanzierungsrunde'
+  - '{city} Richtfest Unternehmen Bürogebäude'
+  - '{city} Unternehmen zieht um Mitarbeiter'
+  - '{city} eröffnet neue Niederlassung'
+  - '{city} Campus Unternehmen Neubau Mitarbeiter'
+blocked_domains: [linkedin.com, xing.com, facebook.com, instagram.com, kununu.com, indeed.com, stepstone.de, wikipedia.org, northdata.de, northdata.com, companyhouse.de, firmenwissen.de, dnb.com, gelbeseiten.de, dasoertliche.de, arbeitsagentur.de, youtube.com, x.com, twitter.com, glassdoor.de, meinestadt.de, jobware.de, wlw.de, cylex.de, 11880.com]
+limits: {website_searches: 50, news_searches: 10, agent_calls: 7, agent_companies: 25}

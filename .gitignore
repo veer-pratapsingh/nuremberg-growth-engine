@@ -1,0 +1,24 @@
+.env
+.venv/
+node_modules/
+__pycache__/
+.cache/
+.pytest_cache/
+.streamlit/secrets.toml
+.env.local
+.env.*.local
+.next/
+.vercel/
+*.tsbuildinfo
+
+# Names real people: shared with the reviewers directly, never in a public repo
+outputs/companies_*.csv
+outputs/sequences_*.md
+outputs/outbox/
+outputs/voice/*.mp3
+# Not ours to publish, or private notes
+/CASE_STUDY.md
+/Bella&Bona case study build plan*
+/Design Websites or Libraries.docx
+/images/
+/docs/demo_script.md

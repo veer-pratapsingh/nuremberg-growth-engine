@@ -1,0 +1,17 @@
+# A new city is an edit here (or a value in the dashboard's Run form), never a code change.
+city: Nürnberg
+radius_km: 25
+language: de
+limit: 150            # candidates enriched per run
+headcount_band: {min: 50, max: 1000}
+target_industries: [tech, professional services, finance, media, pharma, industrial]
+adjacent_industries: [energy, logistics, insurance, construction, retail headquarters, telecommunications, engineering]
+# Employers that never fit. Matched against the company name, lower case.
+exclude_name_patterns:
+  - personal(?!isi)|zeitarbeit|leiharbeit|recruit|headhunt|vermittlung|staffing|temporär|jobs? ?gmbh|job-angel|dis ag|randstad|adecco|manpower|hays|tempton|hofmann gmbh|piening|orizon|amadeus fire|brunel|ferchau|akkodis|expertum|jobimpulse|persona service|talent|consult.*personal|arbeitnehmer
+  - klinik|krankenhaus|hospital|praxis|pflege|senioren|diakon|caritas|awo\b|brk|rotes kreuz|johanniter|malteser|lebenshilfe|apotheke|zahnarzt|dr\. med|therapie|sozial|blinden
+  - stadt\b|stadtverwaltung|landkreis|landratsamt|gemeinde|freistaat|bundes|ministerium|behörde|finanzamt|polizei|justiz|zoll|autobahn|kommunal|verband|gewerkschaft|kammer\b
+  - universität|hochschule|schule|kita\b|kinder|akademie|bildung|montessori|kirche|kirchlich|fraunhofer|institut für
+  - gastro|restaurant|hotel|catering|bäckerei|metzgerei|küche|food|lebensmittel|lebkuchen|brauerei|mcdonald|burger|pizza|café|kantine|sodexo|compass group|aramark|apetito|eurest
+  - gebäudemanagement|gebäudereinigung|gebäudeservice|reinigung|facility|wach|sicherheitsdienst|security|hausmeister
+  - edeka|rewe|lidl|aldi|netto|kaufland|penny|norma|rossmann|\bdm\b|spedition|taxi|omnibus|kurier|zusteller|friseur|kosmetik|fitness

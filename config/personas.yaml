@@ -1,0 +1,43 @@
+# A new persona is one more block here. Outreach, voice agent and creatives read this file.
+office_manager:
+  label: Office Manager
+  cares: [Bequemlichkeit, Zuverlässigkeit, weniger Verwaltungsaufwand]
+  cares_en: convenience, reliability, less admin
+  objection: "Noch ein Tool, um das ich mich kümmern muss."
+  tone: praktisch, freundlich, konkret
+  titles: "office|empfang|reception|teamassist|assistenz|feelgood"
+hr:
+  label: HR / People & Culture
+  cares: [Benefits, Mitarbeiterbindung, Arbeitgebermarke]
+  cares_en: benefits, retention, employer branding
+  objection: "Wir haben schon genug Benefits."
+  tone: menschlich, sachlich
+  titles: "\\bhr\\b|human resources|personal|people|talent|recruit|kultur|culture"
+facility_manager:
+  label: Workplace / Facility Manager
+  cares: [effiziente Abläufe, verlässlicher Service]
+  cares_en: operational efficiency, reliable service
+  objection: "Wo sollen die Boxen hin, und wer räumt auf?"
+  tone: nüchtern, prozessorientiert
+  titles: "facility|workplace|liegenschaft|gebäude|standortleit|betriebsleit"
+cfo:
+  label: CFO / Finance
+  cares: [Budgetkontrolle, planbare Kosten]
+  cares_en: budget control, predictable cost
+  objection: "Zu teuer."
+  tone: knapp, zahlenbasiert
+  titles: "cfo|finanz|finance|kaufmännisch|controlling"
+ceo:
+  label: CEO / Managing Director
+  cares: [Unternehmenskultur, zufriedene Mitarbeitende]
+  cares_en: culture, employee satisfaction
+  objection: "Das ist kein Thema für die Geschäftsführung."
+  tone: direkt, auf Augenhöhe
+  titles: "geschäftsführ|ceo|vorstand|managing director|inhaber|gründer|founder|präsident"
+procurement:
+  label: Procurement
+  cares: [Preis, Lieferzuverlässigkeit, Vertragsbedingungen]
+  cares_en: price, supplier reliability, contract terms
+  objection: "Wir sind vertraglich gebunden."
+  tone: präzise, vertragsnah
+  titles: "einkauf|procurement|purchasing|beschaffung"

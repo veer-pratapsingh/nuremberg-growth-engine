@@ -1,0 +1,9 @@
+{"official": [
+  {"why": "H 8.1 (7) LStH example 1, 2026 value", "lunch": 4.57, "price": 4, "subsidy": 1, "taxable": 1},
+  {"why": "example 2", "lunch": 4.57, "price": 5, "subsidy": 5, "taxable": 4.57},
+  {"why": "example 3", "lunch": 4.57, "price": 13, "subsidy": 7.67, "taxable": 0}],
+ "monthly": [
+  {"headcount": 120, "days": 12, "share": 0.6, "price": 7.9, "subsidy": 3.1, "meals": 864, "cost": 2678.4, "tax": 0, "total": 2678.4, "employee": 4.8},
+  {"headcount": 120, "days": 12, "share": 0.6, "price": 7.9, "subsidy": 5, "meals": 864, "cost": 4320, "tax": 388.8, "total": 4708.8, "employee": 2.9},
+  {"headcount": 120, "days": 12, "share": 0.6, "price": 10.4, "subsidy": 5, "meals": 864, "cost": 4320, "tax": 0, "total": 4320, "employee": 5.4},
+  {"headcount": 120, "days": 20, "share": 0.6, "price": 7.9, "subsidy": 7.8, "meals": 1080, "cost": 8424, "tax": 1242, "total": 9666, "employee": 0.1}]}

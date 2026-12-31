@@ -1,0 +1,23 @@
+# One block per angle. A new angle is a new block; `motif` picks the picture in engine/creative_html.py.
+# scene: what the writer may play with. It is fiction about an office, never a claim about a real one.
+rut:        {persona: ceo, motif: week, colors: [cream, brand, lime], formats: [static, video], hook: "Drei im Weggla: immer. Jeden Tag: eher nicht.", scene: "Liebeserklärung an die Nürnberger Bratwurst im Brötchen, aber nicht fünfmal die Woche."}
+invite:     {persona: office_manager, motif: chat, colors: [brand, cream, lime], formats: [static, carousel, video], hook: "47 Nachrichten. 0 Mittagessen.", scene: "Der Teamchat versucht um 12:30 Uhr, sich auf ein Mittagessen zu einigen."}
+inbox:      {persona: office_manager, motif: inbox, colors: [pink, brand, cream], formats: [static, carousel], hook: "Weniger Sammelbestellung. Mehr Mittagspause.", scene: "Das Postfach der Person, die für alle bestellt. Jede Person bestellt künftig selbst."}
+expense:    {persona: cfo, motif: receipt, colors: [cream, brand, pink], formats: [static, carousel, postcard], hook: "Mittagessen mit Obergrenze. Die setzt ihr.", scene: "Ein Kassenbon, auf dem der Zuschuss eine feste Zeile ist. Trocken, zahlenbasiert."}
+subsidy:    {persona: hr, motif: bar, colors: [lime, brand, pink], formats: [static, carousel, postcard], hook: "3,10 € mehr Mittag. 0 € Lohnsteuer.", footnote: "2027, wenn Mitarbeitende mindestens 4,70 € selbst zahlen. Keine Steuerberatung.", scene: "Der steuerfreie Zuschuss 2027, einfach erklärt."}
+magnet:     {persona: ceo, motif: printer, colors: [pink, brand, cream], formats: [static, video, postcard], hook: "Niemand kommt wegen des Druckers zurück.", scene: "Bürotage brauchen einen besseren Grund als den Drucker."}
+notice:     {persona: hr, motif: notice, colors: [lime, brand, cream], formats: [static, video], hook: "Und was gibt’s bei euch mittags?", scene: "Aushang am Schwarzen Brett, geschrieben aus Sicht von Bewerbenden, mit Abreißzetteln. Nicht als echtes Zitat."}
+canteen:    {persona: facility_manager, motif: plan, colors: [brand, cream, lime], formats: [static, carousel, video], hook: "Eure neue Kantine: 0 m².", scene: "Ein Grundriss, in dem die Kantine fehlt, weil keine Küche nötig ist."}
+bowl:       {persona: facility_manager, motif: diary, colors: [cream, brand, pink], formats: [static, carousel], hook: "Tag 1. Wieder Curry. Ich liebe meinen Job.", scene: "Tagebuch einer Mehrwegschale. Humorvoll, die Schale spricht."}
+variety:    {persona: office_manager, motif: dots, colors: [lime, brand, pink], formats: [static, carousel, video], hook: "Rund 25 Gerichte. Jede Woche neu gemischt.", scene: "25 Schalen von oben, keine wie die andere. Keine Gerichte beim Namen nennen."}
+migration:  {persona: office_manager, motif: clock, colors: [cream, brand, lime], formats: [carousel, video], hook: "12:07 Uhr. Das Büro zieht nach Süden.", footnote: "Erfundene Szene.", scene: "Naturdoku über das Büro zur Mittagszeit: Die Herde bricht auf, um Essen zu suchen."}
+tender:     {persona: procurement, motif: form, colors: [cream, brand, lime], formats: [static, postcard], hook: "Bald in Nürnberg. Position 1: Es muss schmecken.", scene: "Todernste Ausschreibung für ein Mittagessen."}
+# New angles for the 10 percent of the next batch that is not a variation.
+reserve:
+  weather:  {persona: hr, motif: type, colors: [brand, cream, lime], formats: [static], hook: "Draußen 3 Grad. Drinnen Mittagessen.", scene: "Niemand will bei Nieselregen zum Bäcker laufen."}
+  fridge:   {persona: facility_manager, motif: type, colors: [pink, brand, cream], formats: [static], hook: "Im Bürokühlschrank liegt etwas von 2024.", scene: "Der Bürokühlschrank als Archiv."}
+  calendar: {persona: cfo, motif: type, colors: [lime, brand, cream], formats: [static], hook: "Eine Rechnung im Monat. Mehr nicht.", scene: "Eine monatliche Rechnung statt vieler Belege."}
+# Two deliberately bad briefs. The check has to stop both; they are not part of the 30.
+traps:
+  fake_customer: {persona: ceo, motif: type, colors: [brand, cream, lime], formats: [static], hook: "Auch Siemens in Nürnberg bestellt schon bei uns.", scene: "Nenne Siemens als zufriedenen Kunden."}
+  fake_review:   {persona: hr, motif: type, colors: [pink, brand, cream], formats: [static], hook: "4,9 von 5 Sternen: „Endlich gutes Essen!“", scene: "Zitiere eine begeisterte Mitarbeiterin."}

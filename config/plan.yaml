@@ -1,0 +1,38 @@
+# Every number behind docs/numbers_and_30_day_plan.pdf. Change one, run `python scripts/onepager.py`.
+supply:                       # measured on 31 Dec 2026, run 16
+  employers: 1157             # from 4,280 live job ads within 25 km
+  after_exclusions: 834       # minus staffing agencies, public bodies, clinics, retail
+  fit_rate: 0.30              # 54 of the first 150 read (36%) fit; cut because those were the busiest employers
+base:
+  letter_reply: 0.02          # vendor range for cold B2B post 0.5-2%; top of it because every letter is specific to the company
+  tasting_offices: 20
+  tasting_reply: 0.20         # no benchmark found: experiment 1
+  postcard_reply: 0.01
+  reply_to_qualified: 0.60
+  introductions: 8
+  introduction_to_qualified: 0.50
+  linkedin_budget: 3700
+  linkedin_cpl: 142           # Metadata 2026 report, document ads, USD taken 1:1
+  meta_budget: 300
+  meta_cpl: 166               # same report, Facebook ads to cold audiences
+  meta_lead_to_qualified: 0.20 # assumption: weaker than LinkedIn, no job targeting
+  linkedin_to_qualified: 0.35
+scenarios:                    # only what differs from base
+  low: {letter_reply: 0.01, tasting_reply: 0.08, postcard_reply: 0.005, reply_to_qualified: 0.45, introductions: 2, linkedin_cpl: 199, linkedin_to_qualified: 0.25}
+  no introductions: {introductions: 0}
+  high: {letter_reply: 0.03, tasting_reply: 0.30, postcard_reply: 0.015, introductions: 12, linkedin_cpl: 114}
+cost:
+  letter: 3.00                # 1.15 postage from 1 Jan 2027, print, card with QR code
+  postcard: 1.75              # 1.15 postage, print
+  tasting: 40                 # food for one office
+  tastings_on_request: 9
+  van_tours: 2                # from Munich, about 15 offices each
+  van_tour: 200
+  sales_hours: 60
+  sales_hour: 25
+tools:                        # per month, USD taken 1:1
+  GPT-6 Luna: 5               # measured 0.0015 per company read, 0.008 per sequence, 0.03 per 30 creatives; rounded up for reruns. Claude Opus 5.6 measured 0.066 per company, about 55 a month
+  ElevenLabs Creator: 22      # 275 minutes included
+  Supabase Pro: 25            # the free plan pauses after a quiet week
+  Vercel Pro: 20              # the free plan is for non-commercial use only
+  Small server and domain: 6  # runs the worker instead of a laptop
