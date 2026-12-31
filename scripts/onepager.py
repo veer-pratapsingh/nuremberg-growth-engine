@@ -24,6 +24,7 @@ row = lambda *c: "<tr>" + "".join(f"<td>{x}</td>" for x in c) + "</tr>"
 def html(p):
     m, s, b, c = model(p), p["supply"], p["base"], p["cost"]; sp, q = m["spend"], m["q"]; r = sum(m["replies"].values())
     sc = {"Low": model(p, **p["scenarios"]["low"]), "Base, no introductions": model(p, **p["scenarios"]["no introductions"]), "Base": m, "High": model(p, **p["scenarios"]["high"])}
+    k = p["customer"]; order = k["people"] * k["days"] * k["share"] * k["meal"]; keep = order * k["margin"]
     pct = lambda x: f"{x * 100:.0f}%"
     return f"""<!doctype html><meta charset=utf-8><title>Nuremberg: numbers and 30-day plan</title><style>
 @page{{size:A4;margin:0}} *{{box-sizing:border-box;margin:0}} :root{{--ink:#043020;--soft:#e5ffa6;--line:#c9d6cf}}
@@ -36,7 +37,7 @@ td.n,.r td:last-child,.r3 td:nth-child(n+2){{text-align:right;white-space:nowrap
 <div class=two><div><h2>Funnel</h2><table class=f>
 {row(f"<b>{s['employers']:,}</b> employers found", "Measured: 4,280 live job ads within 25 km")}
 {row(f"<b>{m['contacted']}</b> contacted by letter", f"{s['after_exclusions']} left after exclusions, {pct(s['fit_rate'])} fit. We measured 36% on the first 150, which were the busiest employers")}
-{row(f"<b>{r:.0f}</b> replied", f"{pct(b['letter_reply'])} of letters, {pct(b['postcard_reply'])} of postcards, {pct(b['tasting_reply'])} of {b['tasting_offices']} offices given an unannounced lunch")}
+{row(f"<b>{r:.0f}</b> replied", f"{pct(b['letter_reply'])} of letters (the top of a vendor's 0.5–2% range), {pct(b['postcard_reply'])} of postcards, {pct(b['tasting_reply'])} of {b['tasting_offices']} offices given an unannounced lunch")}
 {row(f"<b>{q['post']:.1f}</b> qualified from post", f"{pct(b['reply_to_qualified'])}: a named decision-maker agrees to talk")}
 {row(f"<b>{q['intro']:.0f}</b> from introductions", f"{b['introductions']} asked of today's customers with a Nuremberg site, half agree")}
 {row(f"<b>{q['linkedin']:.1f}</b> from LinkedIn", f"{m['forms']:.0f} forms at {eur(b['linkedin_cpl'])}, {pct(b['linkedin_to_qualified'])} qualify")}
@@ -60,9 +61,10 @@ td.n,.r td:last-child,.r3 td:nth-child(n+2){{text-align:right;white-space:nowrap
 <div><h2>First three experiments</h2><table>
 {row("<b>Offer</b>", "Unannounced lunch or lunch on request. The unannounced one wins at 5 replies from 20 offices.")}
 {row("<b>Angle</b>", f"Four ad angles, judged on click rate. About {m['forms'] + m['meta']:.0f} forms are too few to judge more.")}
-{row("<b>Capture</b>", "LinkedIn's own form or our calculator page, judged on cost per qualified lead.")}</table></div></div>
+{row("<b>Capture</b>", "LinkedIn's own form or our calculator page, judged on cost per qualified lead.")}</table>
+<h2>Does it pay back?</h2><p>One office with {k['people']} people orders about {near(order, 100)} a month ({k['days']} days, {pct(k['share'])} eat, €{k['meal']:.2f} a meal). At an assumed {pct(k['margin'])} margin that leaves {near(keep)}. Two such customers from {m['leads']:.0f} leads pay back the test in {m['total'] / keep / 2:.0f} months.</p></div></div>
 <h2>Compliance: what German law stops this engine from doing</h2><table>
-{row("<b>Email, LinkedIn</b>", "UWG §7 requires prior consent, also between businesses. The database refuses to release a message without a confirmed opt-in, so cold drafts stay drafts.")}
+{row("<b>Email, LinkedIn</b>", "UWG §7 requires prior consent, also between businesses. The database refuses to release an email or LinkedIn message without a confirmed opt-in. A connection note without an offer needs only a person's approval.")}
 {row("<b>Phone, AI voice</b>", "No cold calls. The AI agent calls only people who ticked the call box, says it is an AI, and records only after a yes (StGB §201).")}
 {row("<b>Post</b>", "Allowed until someone objects, so it is our cold channel. Objections go on a block list that every draft and release checks.")}
 {row("<b>GDPR</b>", "We store name, role and public source under legitimate interest. First contact carries the notice and the right to object. Our database is in the EU with access by role. OpenAI, ElevenLabs and Resend also process data in the US and need contracts first. A lawyer signs off before launch.")}</table>
@@ -76,5 +78,6 @@ if __name__ == "__main__":
         b = w.chromium.launch(); g = b.new_page(); g.set_content(html(p)); g.pdf(path=str(out), prefer_css_page_size=True, print_background=True)
         g.set_viewport_size({"width": 794, "height": 1123}); fits = g.evaluate("document.body.getBoundingClientRect().height") / 1123; b.close()
     assert len(PdfReader(out).pages) == 1, "must fit on one page"
+    (ROOT / "web/public").mkdir(exist_ok=True); (ROOT / "web/public/plan.pdf").write_bytes(out.read_bytes())       # linked in the dashboard
     print(f"{m['leads']:.1f} leads, €{m['total']:,.0f}, €{m['cpl']:.0f} each, page {fits:.0%} full -> {out}")
     for k, v in p["scenarios"].items(): x = model(p, **v); print(f"  {k}: {x['leads']:.1f} leads, €{x['cpl']:.0f}")

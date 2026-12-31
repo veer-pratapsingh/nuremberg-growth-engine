@@ -6,7 +6,7 @@ from engine.common.config import ROOT
 def uri(tmp_path_factory):
     s = pgserver.get_server(tmp_path_factory.mktemp("pg"), cleanup_mode="delete")
     with psycopg.connect(s.get_uri(), autocommit=True) as c:
-        for f in ("db/local_shim.sql", "supabase/migrations/001_schema.sql", "supabase/migrations/003_functions.sql", "supabase/migrations/005_engine_role.sql", "supabase/migrations/006_online.sql"): c.execute((ROOT / f).read_text(encoding="utf-8"))
+        for f in ("db/local_shim.sql", "supabase/migrations/001_schema.sql", "supabase/migrations/003_functions.sql", "supabase/migrations/005_engine_role.sql", "supabase/migrations/006_online.sql", "supabase/migrations/008_learn.sql", "supabase/migrations/009_city_required.sql", "supabase/migrations/010_people_first.sql"): c.execute((ROOT / f).read_text(encoding="utf-8"))
     yield s.get_uri()
     s.cleanup()
 
@@ -55,9 +55,9 @@ def test_viewer_cannot_promote_self(db):
     db.fails("insert into profiles values (%s,'admin')", db.ids["stranger"], match="row-level security")
     db.who("engine"); assert db.c.execute("select role from profiles where user_id=%s", (db.ids["viewer"],)).fetchone()[0] == "viewer"
 def test_viewer_cannot_start_run(db):
-    db.who("viewer"); db.fails("insert into runs(kind) values('leads')", match="row-level security")
+    db.who("viewer"); db.fails("insert into runs(kind,params) values('leads',jsonb_build_object('city','N'))", match="row-level security")
 def test_approver_starts_run_but_cannot_fake_status(db):
-    db.who("approver"); db.c.execute("insert into runs(kind) values('leads')"); db.fails("insert into runs(kind,status) values('leads','done')", match="permission denied")
+    db.who("approver"); db.c.execute("insert into runs(kind,params) values('leads',jsonb_build_object('city','N'))"); db.fails("insert into runs(kind,params,status) values('leads',jsonb_build_object('city','N'),'done')", match="permission denied")
 def test_engine_cannot_approve(db):
     db.fails(UP, "approved", db.letter, match="signed-in person")
 def test_engine_cannot_insert_approved(db):
@@ -74,9 +74,15 @@ def test_email_consent_states(db, confirmed, withdrawn, ok):
     db.approve(db.mail)
     if ok: db.c.execute(UP, ("outbox", db.mail)); assert db.status(db.mail)[0] == "outbox"
     else: db.fails(UP, "outbox", db.mail, match="no confirmed consent")
+def test_linkedin_note_needs_approval_only(db):
+    i = db.c.execute("insert into sequences(company_id,step,day,channel,persona,body) values(%s,2,5,'linkedin_note','hr','x') returning id", (db.co,)).fetchone()[0]
+    db.fails(UP, "outbox", i, match="only approved"); db.approve(i); db.c.execute(UP, ("outbox", i))
 @pytest.mark.parametrize("col", ["subject", "body"])
 def test_edit_after_approval_resets(db, col):
     db.approve(db.letter); db.c.execute(f"update sequences set {col}='changed' where id=%s", (db.letter,)); assert db.status(db.letter) == ("draft", None)
+def test_edit_by_a_person_is_marked_and_never_empty(db):
+    db.who("approver"); db.c.execute("update sequences set body='new' where id=%s", (db.letter,)); db.fails("update sequences set body=E' \n' where id=%s", db.letter, match="cannot be empty")
+    db.who("engine"); assert db.c.execute("select edited_at is not null, check_result, body_en from sequences where id=%s", (db.letter,)).fetchone() == (True, "changed by hand", "")
 def test_edit_and_release_in_one_statement(db):
     db.approve(db.letter); db.c.execute("update sequences set body='evil', status='outbox' where id=%s", (db.letter,)); assert db.status(db.letter)[0] == "draft"
 def test_suppressed_company_blocked(db):
@@ -86,8 +92,8 @@ def test_approver_cannot_forge_approver_column(db):
 
 def test_engine_login_works_but_cannot_decide(db):
     db.c.execute("set local role engine_worker")
-    assert db.c.execute("update sequences set note='x' where id=%s", (db.letter,)).rowcount == 1
-    assert db.c.execute("insert into runs (kind) values ('leads')").rowcount == 1
+    assert db.c.execute("update sequences set note='x', body='rewritten' where id=%s and edited_at is null", (db.letter,)).rowcount == 1
+    assert db.c.execute("insert into runs (kind,params) values ('leads',jsonb_build_object('city','N'))").rowcount == 1
     db.fails(UP, "approved", db.letter); db.fails(UP, "outbox", db.letter, match="only approved")
     db.fails("insert into consents (channel,text,version,source) values ('email','x','1','x')"); db.fails("update consents set confirmed_at=now()")
     for t in ("profiles", "auth.users", "calls"): db.fails(f"select * from {t}", match="permission denied")

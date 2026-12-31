@@ -1,4 +1,5 @@
 """Score = 60 fit + 40 signals. Pure functions, all weights in config/scoring.yaml."""
+import re
 from collections import defaultdict
 from datetime import date
 from .common.config import cfg
@@ -11,7 +12,7 @@ def score(c: dict, signals: list[dict], today: date | None = None) -> tuple[floa
     role = "unknown"
     if c.get("contact_name"):
         from .common.config import persona_for
-        role = "people_or_office" if persona_for(c.get("contact_role")) in ("hr", "office_manager", "facility_manager") else "managing_director"
+        role = "recruiter" if re.search(r"recruit|talent acquisition", c.get("contact_role") or "", re.I) else "people_or_office" if persona_for(c.get("contact_role")) in ("hr", "office_manager", "facility_manager") else "managing_director"
     canteen = c.get("canteen") or "unknown"
     if canteen == "unknown" and c.get("headcount_band") == "over_1000": canteen = "unknown_over_1000"   # a site this big usually has one
     b = {"headcount": f["headcount"].get(c.get("headcount_band") or "unknown", 0), "canteen": f["canteen"][canteen],

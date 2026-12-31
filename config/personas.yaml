@@ -5,14 +5,14 @@ office_manager:
   cares_en: convenience, reliability, less admin
   objection: "Noch ein Tool, um das ich mich kümmern muss."
   tone: praktisch, freundlich, konkret
-  titles: "office|empfang|reception|teamassist|assistenz|feelgood"
+  titles: "office(?!r)|empfang|reception|teamassist|assistenz|feelgood"
 hr:
   label: HR / People & Culture
   cares: [Benefits, Mitarbeiterbindung, Arbeitgebermarke]
   cares_en: benefits, retention, employer branding
   objection: "Wir haben schon genug Benefits."
   tone: menschlich, sachlich
-  titles: "\\bhr\\b|human resources|personal|people|talent|recruit|kultur|culture"
+  titles: "\\bhr\\b|resources|personal|people|talent|recruit|kultur|culture"
 facility_manager:
   label: Workplace / Facility Manager
   cares: [effiziente Abläufe, verlässlicher Service]
@@ -26,7 +26,7 @@ cfo:
   cares_en: budget control, predictable cost
   objection: "Zu teuer."
   tone: knapp, zahlenbasiert
-  titles: "cfo|finanz|finance|kaufmännisch|controlling"
+  titles: "cfo|finanz|financ|kaufmännisch|controlling"
 ceo:
   label: CEO / Managing Director
   cares: [Unternehmenskultur, zufriedene Mitarbeitende]

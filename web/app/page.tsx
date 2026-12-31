@@ -24,7 +24,7 @@ export default function Page() {
           </div>
         </div>
       </section>
-      <footer className="on-dark bg-brand text-cream"><div className="wrap flex flex-wrap items-baseline justify-between gap-6 py-10"><p className="max-w-[40rem]">Prototyp aus einer Fallstudie. Kein Angebot von Bella&amp;Bona, die Seite wird nicht beworben.</p><a className="underline underline-offset-4" href="/datenschutz">Datenschutz</a></div></footer>
+      <footer className="on-dark bg-brand text-cream"><div className="wrap flex flex-wrap items-baseline justify-between gap-6 py-10"><p className="max-w-[40rem]">Prototyp aus einer Fallstudie. Kein Angebot von Bella&amp;Bona, die Seite wird nicht beworben.</p><p className="flex gap-6"><a className="underline underline-offset-4" href="/ops" target="_top">Team-Dashboard</a><a className="underline underline-offset-4" href="/datenschutz">Datenschutz</a></p></div></footer>
     </Calculator>
   );
 }

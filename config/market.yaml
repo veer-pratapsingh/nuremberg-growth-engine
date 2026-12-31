@@ -8,7 +8,7 @@ target_industries: [tech, professional services, finance, media, pharma, industr
 adjacent_industries: [energy, logistics, insurance, construction, retail headquarters, telecommunications, engineering]
 # Employers that never fit. Matched against the company name, lower case.
 exclude_name_patterns:
-  - personal(?!isi)|zeitarbeit|leiharbeit|recruit|headhunt|vermittlung|staffing|temporär|jobs? ?gmbh|job-angel|dis ag|randstad|adecco|manpower|hays|tempton|hofmann gmbh|piening|orizon|amadeus fire|brunel|ferchau|akkodis|expertum|jobimpulse|persona service|talent|consult.*personal|arbeitnehmer
+  - personal(?!isi)|engineering people|zeitarbeit|leiharbeit|recruit|headhunt|vermittlung|staffing|temporär|jobs? ?gmbh|job-angel|dis ag|randstad|adecco|manpower|hays|tempton|hofmann gmbh|piening|orizon|amadeus fire|brunel|ferchau|akkodis|expertum|jobimpulse|persona service|talent|consult.*personal|arbeitnehmer
   - klinik|krankenhaus|hospital|praxis|pflege|senioren|diakon|caritas|awo\b|brk|rotes kreuz|johanniter|malteser|lebenshilfe|apotheke|zahnarzt|dr\. med|therapie|sozial|blinden
   - stadt\b|stadtverwaltung|landkreis|landratsamt|gemeinde|freistaat|bundes|ministerium|behörde|finanzamt|polizei|justiz|zoll|autobahn|kommunal|verband|gewerkschaft|kammer\b
   - universität|hochschule|schule|kita\b|kinder|akademie|bildung|montessori|kirche|kirchlich|fraunhofer|institut für

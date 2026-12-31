@@ -24,7 +24,7 @@ def run(run_id: int):
         if r["kind"] == "leads":
             from .graphs import leads
             m = cfg("market"); g = leads.build(saver()); c = {"configurable": {"thread_id": f"run-{run_id}"}, "max_concurrency": 8}
-            fresh = {"run_id": run_id, "city": p.get("city") or m["city"], "radius_km": int(p.get("radius_km") or m["radius_km"]), "limit": int(p.get("limit") or m["limit"]), "companies": {}, "errors": [], "counts": {}}
+            fresh = {"run_id": run_id, "city": p.get("city") or m["city"], "radius_km": int(m["radius_km"] if p.get("radius_km") is None else p["radius_km"]), "limit": int(p.get("limit") or m["limit"]), "companies": {}, "errors": [], "counts": {}}
             s0 = leads.web.searches
             out = g.invoke(None if g.get_state(c).values else fresh, c)            # a crashed run continues where it stopped
             counts, errors, n = out["counts"], out["errors"], leads.web.searches - s0; export(fresh["city"])

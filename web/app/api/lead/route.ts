@@ -9,9 +9,10 @@ export async function POST(req: Request) {
   if (b.website) return Response.json({ ok: true, mail: false });                      // hidden field: only bots fill it
   const name = text(b.name, 100), company = text(b.company, 120), email = text(b.email, 200), inputs = parseInputs(b.inputs);
   if (!name || !company || !inputs || !email || !/^[^\s@<>,;]+@[^\s@<>,;]+\.[a-z]{2,}$/i.test(email)) return fail(400, "Bitte prüft Name, Firma und E-Mail.");
+  const code = text(b.code, 20), source = text(b.source, 60);                             // from the QR code in a letter or the link in an ad
   const result = monthly(inputs);                                                       // computed here, never taken from the browser
   const consents = (Object.keys(CONSENTS) as (keyof typeof CONSENTS)[]).filter((k) => b.consents?.[k] === true).map((channel) => ({ channel, text: CONSENTS[channel], version: CONSENT_VERSION }));
-  const { data, error } = await db().rpc("capture_lead", { p: { name, company, email, headcount: Math.round(inputs.headcount), inputs, result, consents } });
+  const { data, error } = await db().rpc("capture_lead", { p: { name, company, email, headcount: Math.round(inputs.headcount), code, inputs: source ? { ...inputs, source } : inputs, result, consents } });
   if (error) { const busy = error.message.includes("rate_limited"); if (!busy) console.error("capture_lead", error); return fail(busy ? 429 : 500, busy ? "Heute kamen schon mehrere Anfragen von dieser Adresse. Bitte morgen noch einmal." : "Speichern hat nicht geklappt. Bitte noch einmal versuchen."); }
 
   const base = process.env.SITE_URL ?? new URL(req.url).origin, link = `${base}/bestaetigen?t=${data.token}`;

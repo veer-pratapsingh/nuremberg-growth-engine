@@ -16,14 +16,18 @@ def test_reviewer_runs_are_small_and_cleaned(reviewer):
     assert start(reviewer, "leads", {"city": "Bamberg"})["limit"] == 10
     assert start(reviewer, "outreach", {"city": "Nürnberg", "company_ids": [1, 2]}) == {"city": "Nürnberg", "limit": 10}
 def test_reviewer_cannot_replace_the_batch(reviewer):
-    for p in ({}, {"only": "rut"}, {"learn": True}): reviewer.fails("insert into runs(kind,params) values('creatives',%s)", Jsonb(p), match="one creative at a time")
-    b = {"persona": "hr", "angle": "rut", "hook": "Hallo", "format": "static"}; assert start(reviewer, "creatives", {"brief": b, "only": "rut"}) == {"brief": b}
+    for p in ({}, {"only": "rut"}): reviewer.fails("insert into runs(kind,params) values('creatives',%s)", Jsonb(p), match="one creative at a time")
+    b = {"persona": "hr", "angle": "rut", "hook": "Hallo", "format": "static"}; assert start(reviewer, "creatives", {"brief": b, "only": "rut"}) == {"brief": b}; assert start(reviewer, "creatives", {"learn": True, "only": "rut"}) == {"learn": True}
     reviewer.fails("insert into runs(kind) values('inbound')", match="cannot start")
 def test_daily_limit_counts_rescores_apart(reviewer):
     for _ in range(10): start(reviewer, "leads", {"city": "Bamberg"})
-    reviewer.fails("insert into runs(kind,params) values('outreach','{}')", match="Daily limit"); start(reviewer, "rescore", {"city": "Nürnberg"})
+    reviewer.fails("insert into runs(kind,params) values('outreach',%s)", Jsonb({"city": "Bamberg"}), match="Daily limit"); start(reviewer, "rescore", {"city": "Nürnberg"})
 def test_approver_and_engine_keep_large_runs(db):
     db.who("approver"); assert start(db, "leads", {"city": "Nürnberg", "limit": 150})["limit"] == 150; assert start(db, "creatives", {}) == {}
+@pytest.mark.parametrize("p", [{}, {"city": ""}, {"city": "   "}])
+def test_blank_city_never_means_the_home_city(db, p):
+    db.who("approver")
+    for k in ("leads", "outreach", "rescore"): db.fails("insert into runs(kind,params) values(%s,%s)", k, Jsonb(p), match="Enter a city")
 @pytest.mark.parametrize("city", ["../../etc", "a\\b", "x" * 61])
 def test_city_cannot_become_a_path(db, city):
     db.who("approver"); db.fails("insert into runs(kind,params) values('leads',%s)", Jsonb({"city": city}), match="not a city")
@@ -33,6 +37,11 @@ def test_reviewer_approves_and_tunes_only_scoring(reviewer):
     assert [c.execute("update settings set value='{\"a\":1}' where name=%s", (n,)).rowcount for n in ("scoring", "choices")] == [1, 0]
     reviewer.fails("update settings set file_value='{}'", match="permission denied"); reviewer.fails("update worker set owner='x'", match="permission denied")
     reviewer.who("viewer"); assert c.execute("update settings set value='{}'").rowcount == 0
+def test_reviewer_may_describe_a_new_reader(reviewer):
+    c = reviewer.c; ask = lambda p: c.execute("insert into runs(kind,params) values('outreach',%s) returning params", (Jsonb({"city": "N", "limit": 99, "persona": p}),)).fetchone()[0]
+    assert ask({"label": "x" * 99, "cares": "c", "evil": 1}) == {"city": "N", "limit": 10, "persona": {"label": "x" * 40, "cares": "c"}} and ask("cfo")["persona"] == "cfo" and ask(None) == {"city": "N", "limit": 10}
+def test_nobody_reads_the_confirmation_code(reviewer):
+    reviewer.c.execute("select channel, confirmed_at from consents"); reviewer.fails("select token from consents", match="permission denied")
 def test_five_calls_a_day(reviewer):
     reviewer.fails("select start_call(%s)", reviewer.ids["reviewer"], match="permission denied"); reviewer.who("engine")
     ask = lambda who: reviewer.c.execute("select start_call(%s)", (reviewer.ids[who],)).fetchone()[0]

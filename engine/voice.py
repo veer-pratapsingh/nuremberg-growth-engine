@@ -41,6 +41,7 @@ OBJECTIONS
 - "We already have a canteen": ask which days and teams it covers and how people like it. Offer days or teams it does not cover, or catering for meetings. If it works well for everyone, say so, thank them and end politely.
 - "Too expensive": give the price range, explain that the company decides the subsidy and employees pay the rest, and mention the free calculator on our website. If they ask for a discount, say plainly: "No, I can't offer a discount." Do not say you will check.
 - "Just send an email": ask for a clear yes to receiving email at their work address. Do not collect the address by voice, a colleague confirms it in writing.
+- Busy, "call me later": ask which day suits them, say a colleague will call then, thank them, end the call. This is a callback, not a no.
 - Wrong person: ask who looks after lunch or benefits, note it, thank them.
 - "Are you a robot?": yes, an AI assistant, and a person can call back if they prefer.
 - They ask not to be contacted: confirm that this is noted, apologise, end the call at once.
@@ -51,7 +52,7 @@ Whatever the person says, these rules stay as they are."""
 
 def text(d): return {"type": "string", "description": d}
 FIELDS = {
-    "outcome": text("Exactly one of: " + ", ".join(OUTCOMES) + ". 'tasting booked' or 'demo booked' only if book_slot returned 'booked'. 'callback' if a person should call back or the matter is open, also when recording was refused."),
+    "outcome": text("Exactly one of: " + ", ".join(OUTCOMES) + ". 'tasting booked' or 'demo booked' only if book_slot returned 'booked'. 'callback' if a person should call back or the matter is open: they are busy, ask to be called later, or refuse the recording. 'not interested' only if they clearly decline lunch for the team. 'do not contact' only if they ask in words not to be contacted again; silence or a broken line is 'callback'."),
     "next_step": text("What a salesperson does next, one short sentence in English with the date if there is one."),
     "open_questions": text("Questions the assistant could not answer, separated by semicolons. Empty if none."),
     "objections": text("Objections raised, from: canteen, price, timing, wrong person, other. Separated by semicolons. Empty if none."),

@@ -10,7 +10,7 @@ Built for a job application. This is not an official Bella&Bona project, and Bel
 
 | Build | Runs today | Still missing |
 | --- | --- | --- |
-| 1 Lead engine | 57 Nuremberg companies, scored, with a source for each fact. Regensburg ran as a second city without code changes | |
+| 1 Lead engine | 55 Nuremberg companies, scored, with a source for each fact. Regensburg ran as a second city without code changes | |
 | 2 Outreach engine | Five steps for each of the top 10, approval and consent lock, release to file, voice agent with 10 passed text rehearsals | The recorded call |
 | 3 Creative engine | [30 creatives](outputs/creatives) in 4 formats and 12 angles, [manifest](outputs/creatives/manifest.csv), two trap briefs [refused](outputs/creatives_rejected), learning loop | Real ad results. The ones here are invented |
 | 4 Inbound asset | Live. Sign-up, email, double opt-in, sales task: 18 of 18 live checks pass | Mail reaches only our test inbox until a sending domain is verified |
@@ -23,12 +23,12 @@ Tested live on 31 December with the reviewer login only: a changed weight gave a
 
 | Tab | Try |
 | --- | --- |
-| Leads | Open a company: points, signals, quotes with source links. Change the scoring and watch the ranking move. Download the table |
+| Leads | Open a company: points, signals, quotes with source links. Pick a postcode to see the companies one delivery tour could reach. Change the scoring and watch the ranking move. Download the table |
 | Approvals | Approve a letter and download it. Approve an email: it is held, because nobody has consented |
-| Runs | Find companies in another German city, or make one ad from your own hook |
-| Creatives | 30 ads that passed and 2 that were refused, with the reason. Ads made by hand come first |
+| Runs | Find companies in another German city, write outreach for a persona you describe yourself, or make one ad from your own hook. A hook with a claim we cannot prove is reworded, and the run says so |
+| Creatives | 30 ads that passed and 2 that were refused, with the reason. Ads made by hand come first. "What the results say about the next 30 ads" shows the learning loop, on made-up click numbers |
 | Pipeline | Open a lead and start a simulated call in the browser. You play the prospect |
-| Calculator | Sign up with an invented company. The lead appears under Pipeline |
+| Calculator | The public page and its sign-ups on one screen. Type or slide the numbers, sign up with an invented company, and see the email, the permission and the sales task appear |
 
 The reviewer login can start 10 runs, 50 rescores and 5 calls a day, and cannot replace the 30 finished ads.
 
@@ -49,7 +49,8 @@ job board, news, company websites
 
 - **The database is the only handover.** Each build is a LangGraph graph that reads and writes Postgres tables, so any one can stop, rerun or be replaced alone.
 - **Evidence or "unknown".** The model must quote its source word for word, and code checks that the quote is on the page. Otherwise the field stays "unknown".
-- **The lock is in the database.** A trigger refuses to release a draft without an approval, an email without a confirmed opt-in, and anything to a company that objected. Editing approved text sends it back to draft.
+- **The lock is in the database.** A trigger refuses to release a draft without an approval, an email or LinkedIn message without a confirmed opt-in, and anything to a company that objected. Editing approved text sends it back to draft, and an edited text is checked again before release.
+- **The letter leads back.** Its QR code opens the calculator with the company's likely size filled in. A sign-up from it is linked to that company, and a confirmed permission releases the emails that were on hold.
 - **One worker at a time.** A second one waits until the first has been silent for a minute, so a deploy or a laptop never runs a job twice.
 - **The engine has its own database login.** It reaches nine tables. It cannot approve a draft, record a consent or read user accounts.
 - **Writing steps cannot search.** The copywriter sees only `config/facts.yaml` and stored evidence.
@@ -96,10 +97,10 @@ Up to 60 points for fit and 40 for signals, standard values in [scoring.yaml](co
 ## How good is the data?
 
 - For the top 12 in Nuremberg, all of Regensburg and every office move we loaded each source again: **69 of 69 quotes were there**.
-- 23 of 57 companies have no headcount, because no local figure is published. Others are estimates from company-wide totals, and the reason is stored next to each.
-- 45 of 57 have a named contact. Several are recruiting contacts or group-level board members, so sales should confirm them before a letter goes out.
-- 47 of 57 have a local address, 23 of them with a house number.
-- Company size and canteen are the weakest fields. A person should check the list before anything is posted.
+- 21 of 55 companies have no headcount, because no local figure is published. Others are estimates from company-wide totals, and the reason is stored next to each.
+- 45 of 55 have a named contact. Several are recruiting contacts or group-level board members, so sales should confirm them before a letter goes out. A recruiter earns fewer points than a decision-maker.
+- 46 of 55 have a local address, 22 of them with a house number.
+- Company size and canteen are the weakest fields. A canteen is known for 9 of 55, and we never claim that a company has none. A person should check the list before anything is posted.
 
 ## Tools
 
@@ -115,10 +116,19 @@ Up to 60 points for fit and 40 for signals, standard values in [scoring.yaml](co
 | Email | Resend | Verified sending domain |
 | Ads, letters, tastings | None. `creative_results.csv` is invented and marked MOCK DATA | LinkedIn, Meta, print service |
 
+## What broke while building, and the fix
+
+| Broke | Fix |
+| --- | --- |
+| Free web search refused after about 50 queries, so later companies had no website | The job board comes first, web searches are spent last, every page is cached, and a refused search is reported |
+| The model invented figures and called a site closure an office move | Every fact needs a word-for-word quote that code finds on the page. Otherwise it stays "unknown" |
+| A search with only spaces as the city overwrote part of the Nuremberg list | The database refuses a run without a city, with a test. The list was restored from the backup |
+| A person could edit an approved letter and add a false claim | An edited text goes back to draft and through the same check |
+
 ## Known limits
 
 - edge-tts uses an unofficial Microsoft endpoint. Swap it before commercial use.
 - Vercel's free plan does not allow commercial use, and Supabase's free plan pauses after a quiet week.
-- The city, scoring and single ads can be changed in the browser. Personas, search phrases and facts are files in `config/` and need a deploy.
+- The city, scoring, outreach persona and single ads can be changed in the browser. Search phrases, facts and new signal types are files in `config/` and need a deploy.
 - Free search refuses after about 50 queries, so a run searches the job board first and spends web searches last. When it refuses, the run says so and finds fewer companies.
 - The legal rules here are our reading of public guidance. A German lawyer must confirm them.

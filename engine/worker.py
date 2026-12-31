@@ -30,6 +30,7 @@ def quick(release, every=4):
     def step():
         if r := one("select id from runs where status='requested' and kind='rescore' order by id limit 1"): run(r["id"])
         if outreach.advance(release): print("drafts moved on", flush=True)
+        outreach.recheck()
     while True: attempt(step); time.sleep(every)
 
 def loop(every=4):

@@ -4,7 +4,7 @@ fit:
   canteen: {"no": 15, unknown: 8, unknown_over_1000: 0, "yes": -15}   # a working canteen is a reason not to call; quotes needed: bare yes and no are booleans in YAML
   industry: {target: 10, adjacent: 5, other: 0}
   onsite_share: {office: 10, mixed: 5, unknown: 3, remote: 0}
-  decision_maker: {people_or_office: 5, managing_director: 3, unknown: 0}
+  decision_maker: {people_or_office: 5, managing_director: 3, recruiter: 2, unknown: 0}   # a recruiter named in a job ad can pass a letter on, not decide
 signals:
   hiring_office_hr: 15       # live ad for an office, HR, workplace or reception role
   hiring_volume: {1: 2, 3: 4, 6: 7, 10: 10}   # local vacancies not marked home office: at least N -> points

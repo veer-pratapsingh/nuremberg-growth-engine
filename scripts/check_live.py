@@ -1,14 +1,14 @@
 """End-to-end check of the deployed site with Resend's own test inbox. Removes what it created. Usage: python scripts/check_live.py"""
-import sys
+import sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1]))
 import httpx
 from engine.common.config import env
-U = env("CALCULATOR_URL").rstrip("/"); b, k = env("SUPABASE_URL") + "/rest/v1", env("SUPABASE_SECRET_KEY"); h = {"apikey": k, "Authorization": f"Bearer {k}", "Prefer": "return=representation"}; bad = 0
+U = env("CALCULATOR_URL").rstrip("/"); b, k = env("SUPABASE_URL") + "/rest/v1", env("SUPABASE_SECRET_KEY"); h = {"apikey": k, "Authorization": f"Bearer {k}", "Prefer": "return=representation"}; bad = 0; ME = f"delivered+{int(time.time())}@resend.dev"      # a new label each time: one address may sign up three times a day
 def ok(name, cond, info=""):
     global bad; bad += not cond; print("ok  " if cond else "FAIL", name, info)
 c = httpx.Client(timeout=30); inputs = {"headcount": 120, "days": 12, "share": .6, "price": 9.2, "subsidy": 5.1}
-lead = lambda **x: c.post(U + "/api/lead", json={"name": "Live Test", "company": "Live-Check", "email": "delivered@resend.dev", "inputs": inputs, "consents": {"email": True}} | x)
+lead = lambda **x: c.post(U + "/api/lead", json={"name": "Live Test", "company": "Live-Check", "email": ME, "inputs": inputs, "consents": {"email": True}} | x)
 row = lambda: httpx.get(b + "/inbound?company=eq.Live-Check&select=*,consents(*),pipeline(*)", headers=h).json()
 try:
     for p in ("/", "/ops", "/datenschutz", "/bestaetigen", "/memo?headcount=120&days=12&share=0.6&price=9.2&subsidy=5.1"): r = c.get(U + p); ok(f"GET {p.split('?')[0]}", r.status_code == 200 and "noindex" in r.text)
@@ -21,5 +21,5 @@ try:
     pub = {"apikey": env("SUPABASE_PUBLISHABLE_KEY")}; ok("public key reads no leads", httpx.get(b + "/inbound?select=*", headers=pub).status_code in (401, 403))
 finally:
     for x in row(): httpx.delete(f"{b}/inbound?id=eq.{x['id']}", headers=h)
-    httpx.delete(f"{b}/suppression?email=eq.delivered@resend.dev", headers=h)
+    httpx.delete(f"{b}/suppression?email=eq.{ME.replace('+', '%2B')}", headers=h)
 print("all good" if not bad else f"{bad} failed"); sys.exit(bool(bad))

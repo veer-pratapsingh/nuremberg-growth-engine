@@ -1,5 +1,6 @@
 """Graph 3: brief in, finished creative out.   plan -> (per brief) write -> render -> check -> save, one retry, then rejected with the reason."""
-import base64, csv, io, json, random, re, subprocess, threading
+import base64, csv, hashlib, io, json, random, re, subprocess, threading
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Literal, TypedDict
@@ -36,7 +37,7 @@ def custom(p: dict) -> dict:
     """A brief typed in by hand: persona, angle, hook, format. A known angle brings its picture, an unknown one is set in type."""
     if p.get("persona") not in cfg("personas") or p.get("format") not in FORMATS or not p.get("hook"): raise ValueError(f"a brief needs a hook, a format ({', '.join(FORMATS)}) and a persona ({', '.join(cfg('personas'))})")
     a = cfg("angles"); known = a.get(p["angle"]) or a["reserve"].get(p["angle"]) or {}; slug = re.sub(r"[^a-z0-9]+", "-", p["angle"].lower()).strip("-") or "custom"
-    return {"id": f"live_{slug}_{p['persona']}_{p['format']}", "angle": p["angle"], "persona": p["persona"], "format": p["format"], "hook": p["hook"], "scene": known.get("scene", p["angle"]), "motif": known.get("motif", "type"), "colors": known.get("colors", ["brand", "cream", "lime"]), "footnote": known.get("footnote", "")}
+    return {"id": f"live_{slug}_{p['persona']}_{p['format']}_{hashlib.sha256(p['hook'].encode()).hexdigest()[:6]}", "angle": p["angle"], "persona": p["persona"], "format": p["format"], "hook": p["hook"], "scene": known.get("scene", p["angle"]), "motif": known.get("motif", "type"), "colors": known.get("colors", ["brand", "cream", "lime"]), "footnote": known.get("footnote", "")}
 
 # ---------- write
 SYS = """You write German ad copy for Bella&Bona, an office-lunch company about to open in Nuremberg. Voice: plain, warm, dry humour, informal plural (ihr, euch). No exclamation marks, no superlatives, no em dashes, no hashtags, no emoji.
@@ -150,6 +151,7 @@ def save(s):
         if files[0].endswith(".mp4"): upload(Path(files[0]).with_suffix(".png"))      # preview image in the dashboard
     else:
         no = OUT / "creatives_rejected"; no.mkdir(exist_ok=True)                                         # a rejected creative must not lie next to the good ones
+        if b["id"].startswith("T") and not files: render(s)                                              # the refused example is shown as it would have looked
         for x in (OUT / "creatives").glob(f"{b['id']}*"): x.replace(no / x.name)
     q("""insert into creatives (id,batch,angle,persona,hook,format,copy,status,reason,file,url) values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
          on conflict (id) do update set batch=excluded.batch, hook=excluded.hook, copy=excluded.copy, status=excluded.status, reason=excluded.reason, file=excluded.file, url=excluded.url""",
@@ -185,6 +187,8 @@ def learn() -> dict:
     with open(f, encoding="utf-8-sig") as h: res = list(csv.DictReader(h))
     plan = allocate(res, reserve=cfg("angles")["reserve"]); table(OUT / "next_batch.csv", plan)
     for r in res: q("update creatives set results=%s where id=%s", Jsonb({"impressions": int(r["impressions"]), "clicks": int(r["clicks"])}), r["creative_id"])
+    share = [{**p, "n": n} for p, n in ((dict(k), n) for k, n in Counter(tuple(p.items()) for p in plan).items())]
+    q("insert into settings (name, file_value) values ('next_batch', %s) on conflict (name) do update set file_value=excluded.file_value", Jsonb(share))
     return {"results_read": len(res), "planned": len(plan), "angles": len({p["angle"] for p in plan})}
 
 def main(run_id: int, p: dict):
@@ -197,4 +201,4 @@ def main(run_id: int, p: dict):
     with ThreadPoolExecutor(4) as ex: rows = list(ex.map(go, todo)); list(ex.map(lambda _: close(), range(8)))
     done = q("select id, angle, persona, hook, format, file from creatives where status='passed' and id not like 'live%%' order by id")
     if done: table(OUT / "creatives" / "manifest.csv", done)
-    return {"briefs": len(todo), "passed": sum(not e and not s["issues"] for _, s, e in rows), "rejected": sum(not e and bool(s["issues"]) for _, s, e in rows)}, [{"company": b["id"], "error": e} for b, _, e in rows if e]
+    return {"briefs": len(todo), "passed": sum(not e and not s["issues"] for _, s, e in rows), "rejected": sum(not e and bool(s["issues"]) for _, s, e in rows), **({"hook_changed": 1} if p.get("brief") and any(not e and s["copy"]["headline"] != b["hook"] for b, s, e in rows) else {})}, [{"company": b["id"], "error": e} for b, _, e in rows if e]
